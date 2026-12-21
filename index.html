@@ -292,6 +292,41 @@
       z-index: 9;
     }
 
+    /* Floating Love Emojis Layer (Only during Walk Together) */
+    #heartsLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 18;
+      overflow: hidden;
+    }
+    .floating-heart {
+      position: absolute;
+      bottom: -36px;
+      font-size: var(--h-size, 22px);
+      opacity: 0;
+      filter: drop-shadow(0 0 12px rgba(255, 110, 150, 0.55));
+      animation: heartRise var(--h-dur, 3.8s) ease-out forwards;
+      will-change: transform, opacity;
+    }
+    @keyframes heartRise {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) scale(0.75) rotate(-8deg);
+      }
+      18% {
+        opacity: 0.96;
+      }
+      70% {
+        opacity: 0.85;
+        transform: translate3d(var(--h-drift, 24px), -55vh, 0) scale(1.1) rotate(10deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(calc(var(--h-drift, 24px) * -0.4), -92vh, 0) scale(0.92) rotate(-6deg);
+      }
+    }
+
     /* Scroll Track */
     .gallery-scroll {
       position: relative;
@@ -373,7 +408,7 @@
       object-fit: cover;
       display: block;
       filter: blur(var(--img-blur, 0px)) saturate(var(--img-sat, 1));
-      transition: transform 0.45s ease, filter var(--blur-speed, 0.25s) ease-out;
+      transition: transform 0.45s ease, filter var(--blur-speed, 0.35s) ease-out;
     }
     .frame-mat::after {
       content: "";
@@ -383,7 +418,7 @@
       background:
         radial-gradient(circle at 50% 50%, rgba(10, 18, 34, 0.06), rgba(5, 9, 18, 0.72)),
         rgba(190, 224, 255, var(--frost-alpha, 0));
-      transition: background var(--blur-speed, 0.25s) ease-out;
+      transition: background var(--blur-speed, 0.35s) ease-out;
     }
 
     .frame-btn {
@@ -391,7 +426,7 @@
       --img-sat: 1;
       --frost-alpha: 0;
       --frame-scale: 1;
-      --blur-speed: 0.25s;
+      --blur-speed: 0.35s;
       position: relative;
       z-index: 2;
       appearance: none;
@@ -408,21 +443,34 @@
         0 0 38px rgba(168, 220, 255, 0.16);
       transition: transform 0.28s ease-out, box-shadow 0.28s ease;
     }
-    .frame-station.is-near .frame-btn {
+
+    /* Before Walk Together is clicked, ALL photos stay heavily blurred & locked */
+    #stage.walk-locked .frame-btn,
+    #stage.walk-locked .frame-station.is-near .frame-btn,
+    #stage.walk-locked .frame-station.is-blurred .frame-btn,
+    #stage.walk-locked .frame-station.is-far .frame-btn {
+      --img-blur: 24px;
+      --img-sat: 0.45;
+      --frost-alpha: 0.34;
+      --frame-scale: 0.94;
+      cursor: not-allowed;
+    }
+
+    /* Once Walk Together is active, upcoming frames stay blurred; current & visited clear */
+    #stage:not(.walk-locked) .frame-station.is-near .frame-btn {
       --img-blur: 11px;
       --img-sat: 0.72;
       --frost-alpha: 0.14;
       --frame-scale: 0.96;
     }
-    .frame-station.is-blurred .frame-btn,
-    .frame-station.is-far .frame-btn {
+    #stage:not(.walk-locked) .frame-station.is-blurred .frame-btn,
+    #stage:not(.walk-locked) .frame-station.is-far .frame-btn {
       --img-blur: 20px;
       --img-sat: 0.55;
       --frost-alpha: 0.24;
       --frame-scale: 0.92;
     }
 
-    /* Instant focus on initial entry/paint, smooth transitions afterward */
     #stage.locked-intro .frame-btn,
     #stage.locked-intro .frame-mat img,
     #stage.locked-intro .frame-mat::after {
@@ -444,18 +492,17 @@
       opacity: 0;
       transition: opacity 0.3s ease;
     }
-    .frame-btn:hover::after,
-    .frame-btn:focus-visible::after {
+    #stage:not(.walk-locked) .frame-btn:hover::after,
+    #stage:not(.walk-locked) .frame-btn:focus-visible::after {
       opacity: 1;
     }
-    .frame-btn:hover,
-    .frame-btn:focus-visible {
+    #stage:not(.walk-locked) .frame-btn:hover,
+    #stage:not(.walk-locked) .frame-btn:focus-visible {
       box-shadow:
         0 26px 58px rgba(0, 0, 0, 0.9),
         0 0 56px rgba(168, 220, 255, 0.32);
     }
-
-    .frame-btn:hover .frame-mat img {
+    #stage:not(.walk-locked) .frame-btn:hover .frame-mat img {
       transform: scale(1.05);
     }
 
@@ -472,6 +519,7 @@
       white-space: nowrap;
       transition: opacity 0.35s ease;
     }
+    #stage.walk-locked .plaque,
     .frame-station.is-blurred .plaque,
     .frame-station.is-far .plaque {
       opacity: 0.65;
@@ -698,6 +746,50 @@
       cursor: pointer;
     }
     .lightbox-nav { display: flex; gap: 12px; }
+
+    /* Finale Popup After Last Frame */
+    #finalePopup {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(4, 7, 14, 0.84);
+      backdrop-filter: blur(12px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #finalePopup.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .finale-card {
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      padding: 36px 28px;
+      border-radius: 24px;
+      border: 1px solid rgba(240, 210, 140, 0.48);
+      background: linear-gradient(165deg, rgba(17, 30, 54, 0.88), rgba(8, 15, 28, 0.94));
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85), 0 0 40px rgba(255, 120, 160, 0.18);
+    }
+    .finale-heart {
+      font-size: 46px;
+      line-height: 1.1;
+      margin-bottom: 12px;
+      animation: heartBeat 1.5s ease-in-out infinite;
+    }
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+    .finale-msg {
+      font-size: clamp(22px, 4.5vw, 28px);
+      color: var(--ivory);
+      margin-bottom: 22px;
+    }
   </style>
 </head>
 <body>
@@ -723,7 +815,7 @@
   </section>
 
   <!-- Stage -->
-  <main id="stage" class="locked-intro">
+  <main id="stage" class="locked-intro walk-locked">
     <div class="parallax-back" id="parallaxBack"></div>
 
     <!-- Festive Garland, Fairy Lights & Hanging Ornaments -->
@@ -760,6 +852,9 @@
 
     <!-- Falling Snow, Stars & Ice Motes -->
     <canvas id="snowCanvas"></canvas>
+
+    <!-- Floating Love Emojis (Spawned Only During Walk Together) -->
+    <div id="heartsLayer" aria-hidden="true"></div>
 
     <div class="hud-top">
       <div class="hud-pill" id="counterPill">Frame 01 / 60</div>
@@ -814,6 +909,15 @@
     </div>
   </div>
 
+  <!-- Finale Popup After Last Frame -->
+  <div id="finalePopup" role="dialog" aria-modal="true" aria-labelledby="finaleMsg">
+    <div class="finale-card">
+      <div class="finale-heart" aria-hidden="true">❤️</div>
+      <div class="finale-msg" id="finaleMsg">always keep smiling</div>
+      <button class="ctrl-btn" id="closeFinaleBtn" type="button">Stay in Gallery</button>
+    </div>
+  </div>
+
   <audio id="bgAudio" src="audio/song.mp3" preload="metadata" loop></audio>
 
   <script>
@@ -844,6 +948,7 @@
     const parallaxBack = document.getElementById("parallaxBack");
     const counterPill = document.getElementById("counterPill");
     const walkersEl = document.getElementById("walkers");
+    const heartsLayer = document.getElementById("heartsLayer");
 
     const gate = document.getElementById("gate");
     const gateForm = document.getElementById("gateForm");
@@ -863,12 +968,19 @@
     const lbPrev = document.getElementById("lbPrev");
     const lbNext = document.getElementById("lbNext");
 
+    const finalePopup = document.getElementById("finalePopup");
+    const closeFinaleBtn = document.getElementById("closeFinaleBtn");
+
     let activeIndex = 0;
+    let hasStartedWalk = false;
+    let hasShownFinale = false;
     let isAutoWalking = false;
     let walkRafId = null;
     let walkStopTimer = null;
+    let heartTimerId = null;
     let stations = [];
     const resolvedSrcByFrame = new Map();
+    const LOVE_EMOJIS = ["❤️", "💖", "💕", "💗", "💓"];
 
     function getRandomFallbackNum(excludeNum) {
       const pool = photoOrder.filter((n) => n !== excludeNum);
@@ -912,6 +1024,7 @@
 
     function bindFrameTilt(btn) {
       const applyTilt = (clientX, clientY) => {
+        if (!hasStartedWalk) return;
         const rect = btn.getBoundingClientRect();
         const nx = (clientX - rect.left) / rect.width - 0.5;
         const ny = (clientY - rect.top) / rect.height - 0.5;
@@ -925,7 +1038,6 @@
       });
     }
 
-    // Blur only upcoming frames ahead of the current center; keep current & visited frames crisp
     function applyFocusStates(centerIdx) {
       stations.forEach((el, idx) => {
         const delta = idx - centerIdx;
@@ -975,7 +1087,10 @@
         plaque.className = "plaque";
         plaque.textContent = `${String(stationNum).padStart(2, "0")} · ${meta.title}`;
 
-        btn.addEventListener("click", () => openLightbox(i));
+        btn.addEventListener("click", () => {
+          if (!hasStartedWalk) return;
+          openLightbox(i);
+        });
         station.append(spot, wreath, btn, plaque);
         frag.appendChild(station);
       }
@@ -984,12 +1099,40 @@
       applyFocusStates(0);
     }
 
+    function spawnLoveEmoji() {
+      const el = document.createElement("span");
+      el.className = "floating-heart";
+      el.textContent = LOVE_EMOJIS[Math.floor(Math.random() * LOVE_EMOJIS.length)];
+      el.style.left = `${8 + Math.random() * 84}%`;
+      el.style.setProperty("--h-size", `${18 + Math.random() * 14}px`);
+      el.style.setProperty("--h-dur", `${3.2 + Math.random() * 1.8}s`);
+      el.style.setProperty("--h-drift", `${(Math.random() - 0.5) * 90}px`);
+      heartsLayer.appendChild(el);
+      el.addEventListener("animationend", () => el.remove(), { once: true });
+    }
+
+    function startLoveEmojis() {
+      if (heartTimerId) return;
+      spawnLoveEmoji();
+      heartTimerId = setInterval(() => {
+        if (!isAutoWalking) return;
+        spawnLoveEmoji();
+      }, 420);
+    }
+
+    function stopLoveEmojis() {
+      if (heartTimerId) {
+        clearInterval(heartTimerId);
+        heartTimerId = null;
+      }
+    }
+
     function setWalkingVisual(active) {
       walkersEl.classList.toggle("walking", active);
     }
 
     function triggerBriefWalk() {
-      if (isAutoWalking) return;
+      if (!hasStartedWalk || isAutoWalking) return;
       setWalkingVisual(true);
       clearTimeout(walkStopTimer);
       walkStopTimer = setTimeout(() => setWalkingVisual(false), 650);
@@ -1028,11 +1171,18 @@
       if (!instant) triggerBriefWalk();
     }
 
+    function openFinalePopup() {
+      if (hasShownFinale) return;
+      hasShownFinale = true;
+      finalePopup.classList.add("open");
+    }
+
     function stepAutoWalk() {
       if (!isAutoWalking) return;
       const maxScroll = scrollEl.scrollWidth - scrollEl.clientWidth;
       if (scrollEl.scrollLeft >= maxScroll - 2) {
         stopAutoWalk(true);
+        openFinalePopup();
         return;
       }
 
@@ -1052,10 +1202,15 @@
 
     async function startAutoWalk() {
       if (isAutoWalking) return;
+      hasStartedWalk = true;
+      stage.classList.remove("walk-locked");
+      updateActiveFrame();
+
       isAutoWalking = true;
       walkBtn.textContent = "Pause Walk ❚❚";
       walkBtn.classList.add("active");
       setWalkingVisual(true);
+      startLoveEmojis();
       try {
         await bgAudio.play();
         audioToggleBtn.textContent = "Pause";
@@ -1070,6 +1225,7 @@
       walkBtn.textContent = "Walk Together ▶";
       walkBtn.classList.remove("active");
       setWalkingVisual(false);
+      stopLoveEmojis();
       if (walkRafId) cancelAnimationFrame(walkRafId);
       if (pauseMusic && !bgAudio.paused) {
         bgAudio.pause();
@@ -1078,6 +1234,7 @@
     }
 
     function openLightbox(index) {
+      if (!hasStartedWalk) return;
       stopAutoWalk(false);
       activeIndex = Math.max(0, Math.min(TOTAL_FRAMES - 1, index));
       const photoNum = photoOrder[activeIndex];
@@ -1141,12 +1298,21 @@
 
     walkBtn.addEventListener("click", () => (isAutoWalking ? stopAutoWalk(true) : startAutoWalk()));
 
+    closeFinaleBtn.addEventListener("click", () => finalePopup.classList.remove("open"));
+    finalePopup.addEventListener("click", (e) => {
+      if (e.target === finalePopup) finalePopup.classList.remove("open");
+    });
+
     scrollEl.addEventListener("scroll", () => {
       updateActiveFrame();
       triggerBriefWalk();
     }, { passive: true });
 
     scrollEl.addEventListener("wheel", (e) => {
+      if (!hasStartedWalk) {
+        e.preventDefault();
+        return;
+      }
       if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
         stopAutoWalk(false);
         scrollEl.scrollLeft += e.deltaY;
@@ -1156,12 +1322,17 @@
 
     window.addEventListener("keydown", (e) => {
       if (!gate.classList.contains("hidden")) return;
+      if (finalePopup.classList.contains("open")) {
+        if (e.key === "Escape") finalePopup.classList.remove("open");
+        return;
+      }
       if (lightbox.classList.contains("open")) {
         if (e.key === "Escape") closeLightboxModal();
         if (e.key === "ArrowLeft") openLightbox((activeIndex - 1 + TOTAL_FRAMES) % TOTAL_FRAMES);
         if (e.key === "ArrowRight") openLightbox((activeIndex + 1) % TOTAL_FRAMES);
         return;
       }
+      if (!hasStartedWalk) return;
       if (e.key === "ArrowLeft") { stopAutoWalk(false); scrollToFrame(activeIndex - 1); }
       if (e.key === "ArrowRight") { stopAutoWalk(false); scrollToFrame(activeIndex + 1); }
     });
