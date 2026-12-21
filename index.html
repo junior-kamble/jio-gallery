@@ -292,7 +292,7 @@
       z-index: 9;
     }
 
-    /* Festive Walk-Together Layer: Strictly bounded below the velvet rope line (bottom 14.5%) */
+    /* ONLY heart emojis below the velvet rope line (bottom 14.5%) */
     #heartsLayer {
       position: fixed;
       left: 0;
@@ -308,7 +308,7 @@
       bottom: -24px;
       font-size: var(--h-size, 18px);
       opacity: 0;
-      filter: drop-shadow(0 0 10px rgba(255, 110, 150, 0.45));
+      filter: drop-shadow(0 0 10px rgba(255, 110, 150, 0.55));
       animation: heartRiseBelowRope var(--h-dur, 2.8s) ease-out forwards;
       will-change: transform, opacity;
     }
@@ -317,17 +317,66 @@
         opacity: 0;
         transform: translate3d(0, 0, 0) scale(0.72) rotate(-8deg);
       }
-      22% {
-        opacity: 0.95;
-      }
+      22% { opacity: 0.96; }
       75% {
-        opacity: 0.82;
-        transform: translate3d(var(--h-drift, 16px), -9.5vh, 0) scale(1.06) rotate(8deg);
+        opacity: 0.85;
+        transform: translate3d(var(--h-drift, 16px), -9.5vh, 0) scale(1.08) rotate(8deg);
       }
       100% {
         opacity: 0;
         transform: translate3d(calc(var(--h-drift, 16px) * -0.35), -13.5vh, 0) scale(0.88) rotate(-5deg);
       }
+    }
+
+    /* Main-area interactive Christmas emojis (above the rope line) */
+    #christmasEmojisLayer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 14.5%;
+      pointer-events: none;
+      z-index: 15;
+      overflow: hidden;
+    }
+    .festive-emoji {
+      position: fixed;
+      font-size: var(--f-size, 24px);
+      opacity: 0;
+      cursor: pointer;
+      pointer-events: auto;
+      filter: drop-shadow(0 0 12px rgba(240, 210, 140, 0.45));
+      animation: festiveDrift var(--f-dur, 8s) ease-in-out forwards;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      will-change: transform, opacity;
+    }
+    .festive-emoji:hover {
+      transform: scale(1.35) rotate(12deg);
+      filter: drop-shadow(0 0 18px rgba(168, 220, 255, 0.9));
+    }
+    .festive-emoji.popped {
+      pointer-events: none;
+      animation: festivePop 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    }
+    @keyframes festiveDrift {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) rotate(-6deg) scale(0.8);
+      }
+      14% { opacity: 0.92; }
+      50% {
+        opacity: 0.95;
+        transform: translate3d(var(--f-drift, 32px), 34vh, 0) rotate(12deg) scale(1.06);
+      }
+      88% { opacity: 0.82; }
+      100% {
+        opacity: 0;
+        transform: translate3d(calc(var(--f-drift, 32px) * -0.5), 72vh, 0) rotate(-10deg) scale(0.9);
+      }
+    }
+    @keyframes festivePop {
+      0% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(2.2) rotate(24deg); opacity: 0; }
     }
 
     /* Scroll Track */
@@ -793,6 +842,12 @@
       color: var(--ivory);
       margin-bottom: 22px;
     }
+    .finale-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
@@ -856,7 +911,10 @@
     <!-- Falling Snow, Stars, Trees & Ice Motes (Upper Gallery Above Rope) -->
     <canvas id="snowCanvas"></canvas>
 
-    <!-- Floating Love & Festive Emojis (Bounded Below the Velvet Rope Line) -->
+    <!-- Main-Area Interactive Christmas Emojis (Tap/Click to Pop & Sparkle) -->
+    <div id="christmasEmojisLayer" aria-label="Interactive Christmas decorations"></div>
+
+    <!-- ONLY Heart Emojis Below the Velvet Rope Line -->
     <div id="heartsLayer" aria-hidden="true"></div>
 
     <div class="hud-top">
@@ -917,7 +975,10 @@
     <div class="finale-card">
       <div class="finale-heart" aria-hidden="true">❤️</div>
       <div class="finale-msg" id="finaleMsg">always keep smiling</div>
-      <button class="ctrl-btn" id="closeFinaleBtn" type="button">Stay in Gallery</button>
+      <div class="finale-actions">
+        <button class="ctrl-btn" id="restartWalkBtn" type="button">Start Again ↺</button>
+        <button class="ctrl-btn" id="closeFinaleBtn" type="button">Stay in Gallery</button>
+      </div>
     </div>
   </div>
 
@@ -943,7 +1004,7 @@
 
     // Frame 1 is always 1.jpg; remaining frames are shuffled
     const restShuffled = shuffleArray(Array.from({ length: TOTAL_FRAMES - 1 }, (_, i) => i + 2));
-    const photoOrder = [1, ...restShuffled];
+    let photoOrder = [1, ...restShuffled];
 
     const stage = document.getElementById("stage");
     const hallway = document.getElementById("hallway");
@@ -952,6 +1013,7 @@
     const counterPill = document.getElementById("counterPill");
     const walkersEl = document.getElementById("walkers");
     const heartsLayer = document.getElementById("heartsLayer");
+    const christmasEmojisLayer = document.getElementById("christmasEmojisLayer");
 
     const gate = document.getElementById("gate");
     const gateForm = document.getElementById("gateForm");
@@ -972,6 +1034,7 @@
     const lbNext = document.getElementById("lbNext");
 
     const finalePopup = document.getElementById("finalePopup");
+    const restartWalkBtn = document.getElementById("restartWalkBtn");
     const closeFinaleBtn = document.getElementById("closeFinaleBtn");
 
     let activeIndex = 0;
@@ -981,9 +1044,12 @@
     let walkRafId = null;
     let walkStopTimer = null;
     let heartTimerId = null;
+    let festiveTimerId = null;
     let stations = [];
     const resolvedSrcByFrame = new Map();
-    const WALK_EMOJIS = ["❤️", "💖", "🎄", "✨", "❄️", "🎁"];
+
+    const HEART_EMOJIS = ["❤️", "💖", "💕", "💗", "💓"];
+    const CHRISTMAS_EMOJIS = ["🎄", "🎅", "🤶", "🦌", "⛄", "❄️", "🎁", "🔔", "🕯️", "🍪", "🌟", "✨", "🧦", "🎶"];
 
     function getRandomFallbackNum(excludeNum) {
       const pool = photoOrder.filter((n) => n !== excludeNum);
@@ -1051,6 +1117,7 @@
     }
 
     function buildHallway() {
+      hallway.innerHTML = "";
       const frag = document.createDocumentFragment();
       for (let i = 0; i < TOTAL_FRAMES; i++) {
         const stationNum = i + 1;
@@ -1102,32 +1169,82 @@
       applyFocusStates(0);
     }
 
-    function spawnWalkEmoji() {
+    /* ONLY heart emojis below the velvet rope */
+    function spawnHeartBelowRope() {
       const el = document.createElement("span");
       el.className = "floating-heart";
-      el.textContent = WALK_EMOJIS[Math.floor(Math.random() * WALK_EMOJIS.length)];
-      el.style.left = `${10 + Math.random() * 80}%`;
+      el.textContent = HEART_EMOJIS[Math.floor(Math.random() * HEART_EMOJIS.length)];
+      el.style.left = `${12 + Math.random() * 76}%`;
       el.style.setProperty("--h-size", `${15 + Math.random() * 9}px`);
-      el.style.setProperty("--h-dur", `${2.3 + Math.random() * 1.1}s`);
-      el.style.setProperty("--h-drift", `${(Math.random() - 0.5) * 44}px`);
+      el.style.setProperty("--h-dur", `${2.2 + Math.random() * 1.0}s`);
+      el.style.setProperty("--h-drift", `${(Math.random() - 0.5) * 40}px`);
       heartsLayer.appendChild(el);
       el.addEventListener("animationend", () => el.remove(), { once: true });
     }
 
-    function startLoveEmojis() {
+    function startHeartEmojis() {
       if (heartTimerId) return;
-      spawnWalkEmoji();
+      spawnHeartBelowRope();
       heartTimerId = setInterval(() => {
         if (!isAutoWalking) return;
-        spawnWalkEmoji();
-      }, 480);
+        spawnHeartBelowRope();
+      }, 450);
     }
 
-    function stopLoveEmojis() {
+    function stopHeartEmojis() {
       if (heartTimerId) {
         clearInterval(heartTimerId);
         heartTimerId = null;
       }
+    }
+
+    /* Interactive Christmas emojis in the main gallery area (above the rope) */
+    function spawnFestiveEmoji(customX, customY, symbol) {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "festive-emoji";
+      el.textContent = symbol || CHRISTMAS_EMOJIS[Math.floor(Math.random() * CHRISTMAS_EMOJIS.length)];
+      const maxTop = window.innerHeight * 0.68;
+      const startX = customX ?? (5 + Math.random() * 90);
+      const startY = customY ?? (92 + Math.random() * Math.max(80, maxTop * 0.25));
+      el.style.left = typeof startX === "number" && !customX ? `${startX}%` : `${startX}px`;
+      el.style.top = `${startY}px`;
+      el.style.setProperty("--f-size", `${20 + Math.random() * 13}px`);
+      el.style.setProperty("--f-dur", `${6.5 + Math.random() * 4.5}s`);
+      el.style.setProperty("--f-drift", `${(Math.random() - 0.5) * 70}px`);
+
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        el.classList.add("popped");
+        const rect = el.getBoundingClientRect();
+        const burst = ["✨", "❄️", "🌟"];
+        for (let k = 0; k < 3; k++) {
+          const spark = document.createElement("span");
+          spark.className = "festive-emoji popped";
+          spark.textContent = burst[k % burst.length];
+          spark.style.left = `${rect.left + (k - 1) * 18}px`;
+          spark.style.top = `${rect.top - 8}px`;
+          spark.style.setProperty("--f-size", "16px");
+          christmasEmojisLayer.appendChild(spark);
+          spark.addEventListener("animationend", () => spark.remove(), { once: true });
+        }
+        setTimeout(() => el.remove(), 480);
+      });
+
+      christmasEmojisLayer.appendChild(el);
+      el.addEventListener("animationend", () => {
+        if (!el.classList.contains("popped")) el.remove();
+      }, { once: true });
+    }
+
+    function startFestiveEmojis() {
+      if (festiveTimerId) return;
+      for (let i = 0; i < 5; i++) spawnFestiveEmoji();
+      festiveTimerId = setInterval(() => {
+        if (christmasEmojisLayer.childElementCount < 14) {
+          spawnFestiveEmoji();
+        }
+      }, 1500);
     }
 
     function setWalkingVisual(active) {
@@ -1213,7 +1330,7 @@
       walkBtn.textContent = "Pause Walk ❚❚";
       walkBtn.classList.add("active");
       setWalkingVisual(true);
-      startLoveEmojis();
+      startHeartEmojis();
       try {
         await bgAudio.play();
         audioToggleBtn.textContent = "Pause";
@@ -1228,12 +1345,36 @@
       walkBtn.textContent = "Walk Together ▶";
       walkBtn.classList.remove("active");
       setWalkingVisual(false);
-      stopLoveEmojis();
+      stopHeartEmojis();
       if (walkRafId) cancelAnimationFrame(walkRafId);
       if (pauseMusic && !bgAudio.paused) {
         bgAudio.pause();
         audioToggleBtn.textContent = "Play";
       }
+    }
+
+    async function restartFromFirstFrame() {
+      stopAutoWalk(true);
+      finalePopup.classList.remove("open");
+      closeLightboxModal();
+      hasShownFinale = false;
+      hasStartedWalk = false;
+
+      // Reshuffle frames 2..60 while keeping 1.jpg first, then re-lock blur from frame 1
+      photoOrder = [1, ...shuffleArray(Array.from({ length: TOTAL_FRAMES - 1 }, (_, i) => i + 2))];
+      stage.classList.add("locked-intro", "walk-locked");
+      buildHallway();
+      scrollToFrame(0, true);
+      updateActiveFrame();
+      bgAudio.currentTime = 0;
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          stage.classList.remove("locked-intro");
+        });
+      });
+
+      await startAutoWalk();
     }
 
     function openLightbox(index) {
@@ -1275,6 +1416,7 @@
       scrollToFrame(0, true);
       updateActiveFrame();
       gate.classList.add("hidden");
+      startFestiveEmojis();
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           stage.classList.remove("locked-intro");
@@ -1301,6 +1443,7 @@
 
     walkBtn.addEventListener("click", () => (isAutoWalking ? stopAutoWalk(true) : startAutoWalk()));
 
+    restartWalkBtn.addEventListener("click", restartFromFirstFrame);
     closeFinaleBtn.addEventListener("click", () => finalePopup.classList.remove("open"));
     finalePopup.addEventListener("click", (e) => {
       if (e.target === finalePopup) finalePopup.classList.remove("open");
@@ -1389,11 +1532,9 @@
       snowCtx.translate(x, baseY);
       snowCtx.scale(scale, scale);
 
-      // Trunk
       snowCtx.fillStyle = "rgba(44, 28, 20, 0.72)";
       snowCtx.fillRect(-5, -14, 10, 14);
 
-      // Layered pine tiers
       const tiers = [
         { yTop: -82, yBot: -44, halfW: 26 },
         { yTop: -60, yBot: -26, halfW: 34 },
@@ -1409,7 +1550,6 @@
         snowCtx.fill();
       }
 
-      // Subtle glowing ornament dots
       const glow = 0.45 + 0.45 * (0.5 + 0.5 * Math.sin(phase * 1.8));
       const lights = [
         { x: -10, y: -52, c: `rgba(240, 210, 140, ${glow})` },
@@ -1452,7 +1592,6 @@
 
       snowCtx.clearRect(0, 0, w, h);
 
-      // Christmas trees sitting cleanly above the velvet rope line
       for (const t of bgTrees) {
         t.phase += 0.012;
         drawPineTree(t.x, wainscotBottom, t.scale, t.phase);
