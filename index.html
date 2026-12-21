@@ -289,13 +289,13 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      transform: translateY(1vh);
+      transform: translateY(-5vh);
       animation: frameFloat 5.2s ease-in-out infinite;
     }
     .frame-station:nth-child(even) { animation-delay: -2.6s; }
     @keyframes frameFloat {
-      0%, 100% { transform: translateY(1vh); }
-      50% { transform: translateY(-0.6vh); }
+      0%, 100% { transform: translateY(-5vh); }
+      50% { transform: translateY(-6.4vh); }
     }
 
     .spotlight {
@@ -484,14 +484,14 @@
     .walkers {
       position: fixed;
       left: 50%;
-      bottom: 6.5%;
+      bottom: 2.2%;
       transform: translateX(-50%);
-      z-index: 12;
+      z-index: 11;
       pointer-events: none;
       filter: drop-shadow(0 0 16px rgba(255, 244, 220, 0.42)) drop-shadow(0 10px 16px rgba(0, 0, 0, 0.65));
     }
     .walker-svg {
-      width: clamp(132px, 22vw, 176px);
+      width: clamp(104px, 17vw, 142px);
       height: auto;
       overflow: visible;
     }
@@ -701,7 +701,7 @@
     <canvas id="snowCanvas"></canvas>
 
     <div class="hud-top">
-      <div class="hud-pill" id="counterPill">Frame 01 / 50</div>
+      <div class="hud-pill" id="counterPill">Frame 01 / 60</div>
       <div class="hud-audio">
         <button class="ctrl-btn" id="audioToggleBtn" type="button">Pause</button>
         <button class="ctrl-btn" id="muteToggleBtn" type="button">Mute</button>
@@ -774,7 +774,7 @@
       return arr;
     }
 
-    // Frame 1 is always 1.jpg; frames 2..50 are shuffled
+    // Frame 1 is always 1.jpg; remaining frames are shuffled
     const restShuffled = shuffleArray(Array.from({ length: TOTAL_FRAMES - 1 }, (_, i) => i + 2));
     const photoOrder = [1, ...restShuffled];
 
@@ -867,12 +867,13 @@
       });
     }
 
+    // Blur only upcoming frames ahead of the current center; keep current & visited frames crisp
     function applyFocusStates(centerIdx) {
       stations.forEach((el, idx) => {
-        const diff = Math.abs(idx - centerIdx);
-        el.classList.toggle("is-near", diff === 1);
-        el.classList.toggle("is-blurred", diff === 2 || diff === 3);
-        el.classList.toggle("is-far", diff > 3);
+        const delta = idx - centerIdx;
+        el.classList.toggle("is-near", delta === 1);
+        el.classList.toggle("is-blurred", delta === 2 || delta === 3);
+        el.classList.toggle("is-far", delta > 3);
       });
     }
 
