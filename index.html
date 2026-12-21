@@ -19,7 +19,7 @@
       --glass: rgba(16, 12, 10, 0.74);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       width: 100%;
@@ -607,6 +607,48 @@
     let walkRafId = null;
     let walkStopTimer = null;
     let stations = [];
+    const resolvedSrcByFrame = new Map();
+
+    function getRandomFallbackNum(excludeNum) {
+      const pool = Array.from({ length: TOTAL_FRAMES }, (_, i) => i + 1)
+        .filter((n) => n !== excludeNum && ![1, 2, 30].includes(n));
+      return pool[Math.floor(Math.random() * pool.length)] || 4;
+    }
+
+    function setImageWithFallback(imgEl, num, onResolved) {
+      const candidates = [
+        `images/${num}.jpg`,
+        `images/${num}.JPG`,
+        `images/${num}.jpeg`,
+        `images/${num}.JPEG`
+      ];
+      let attempt = 0;
+      let usedRandom = false;
+
+      imgEl.onload = () => {
+        if (!usedRandom) {
+          resolvedSrcByFrame.set(num, imgEl.currentSrc || imgEl.src);
+          if (onResolved) onResolved(imgEl.currentSrc || imgEl.src);
+        }
+      };
+
+      imgEl.onerror = () => {
+        attempt++;
+        if (attempt < candidates.length) {
+          imgEl.src = candidates[attempt];
+        } else if (!usedRandom) {
+          usedRandom = true;
+          const randNum = getRandomFallbackNum(num);
+          const fallbackSrc = resolvedSrcByFrame.get(randNum) || `images/${randNum}.jpg`;
+          imgEl.src = fallbackSrc;
+          if (onResolved) onResolved(fallbackSrc);
+        } else {
+          imgEl.onerror = null;
+        }
+      };
+
+      imgEl.src = candidates[0];
+    }
 
     function buildHallway() {
       const frag = document.createDocumentFragment();
@@ -634,10 +676,10 @@
         mat.className = "frame-mat";
 
         const img = document.createElement("img");
-        img.src = `images/${num}.jpg`;
         img.alt = meta.title;
-        img.loading = "lazy";
+        img.loading = "eager";
         img.decoding = "async";
+        setImageWithFallback(img, num);
 
         mat.appendChild(img);
         btn.appendChild(mat);
@@ -728,8 +770,15 @@
     function openLightbox(index) {
       stopAutoWalk();
       activeIndex = Math.max(0, Math.min(TOTAL_FRAMES - 1, index));
-      const meta = CAPTIONS[activeIndex] || { title: `Frame ${activeIndex + 1}`, date: "" };
-      lightboxImg.src = `images/${activeIndex + 1}.jpg`;
+      const num = activeIndex + 1;
+      const meta = CAPTIONS[activeIndex] || { title: `Frame ${num}`, date: "" };
+      const stationImg = stations[activeIndex]?.querySelector("img");
+      if (stationImg && stationImg.complete && stationImg.naturalWidth > 0) {
+        lightboxImg.onerror = null;
+        lightboxImg.src = stationImg.currentSrc || stationImg.src;
+      } else {
+        setImageWithFallback(lightboxImg, num);
+      }
       lightboxImg.alt = meta.title;
       lightboxCaption.textContent = meta.title;
       lightboxDate.textContent = meta.date;
@@ -855,7 +904,7 @@
     window.addEventListener("resize", () => {
       resizeSnow();
       updateActiveFrame();
-    }); 
+    });
   </script>
 </body>
 </html>
