@@ -156,10 +156,15 @@
       inset: 0;
       will-change: transform;
       background:
-        radial-gradient(ellipse 75% 42% at 50% 22%, rgba(242, 198, 118, 0.18), transparent 72%),
-        radial-gradient(ellipse 40% 35% at 15% 65%, rgba(125, 25, 38, 0.16), transparent 70%),
-        radial-gradient(ellipse 40% 35% at 85% 65%, rgba(27, 59, 43, 0.18), transparent 70%),
+        radial-gradient(ellipse 75% 42% at 50% 22%, rgba(242, 198, 118, 0.2), transparent 72%),
+        radial-gradient(ellipse 40% 35% at 15% 65%, rgba(125, 25, 38, 0.18), transparent 70%),
+        radial-gradient(ellipse 40% 35% at 85% 65%, rgba(27, 59, 43, 0.2), transparent 70%),
         linear-gradient(180deg, #120c09 0%, #1f140e 58%, #110b08 100%);
+      animation: candlePulse 6s ease-in-out infinite;
+    }
+    @keyframes candlePulse {
+      0%, 100% { filter: brightness(0.95); }
+      50% { filter: brightness(1.08); }
     }
 
     /* Festive Garland, Fairy Lights & Hanging Ornaments */
@@ -168,7 +173,7 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 98px;
+      height: 104px;
       z-index: 8;
       pointer-events: none;
       overflow: hidden;
@@ -185,7 +190,7 @@
     .bulb:nth-child(3n) { animation-delay: -1.6s; animation-duration: 2.1s; }
     @keyframes twinkle {
       0%, 100% { opacity: 0.45; filter: drop-shadow(0 0 2px currentColor); }
-      50% { opacity: 1; filter: drop-shadow(0 0 10px currentColor); }
+      50% { opacity: 1; filter: drop-shadow(0 0 11px currentColor); }
     }
     .ornament {
       transform-box: fill-box;
@@ -194,8 +199,39 @@
     }
     .ornament:nth-of-type(even) { animation-delay: -2.1s; }
     @keyframes ornamentSway {
-      0%, 100% { transform: rotate(-4deg); }
-      50% { transform: rotate(4deg); }
+      0%, 100% { transform: rotate(-5deg); }
+      50% { transform: rotate(5deg); }
+    }
+
+    /* Greeting Banner Above Images */
+    .christmas-greeting {
+      position: fixed;
+      top: max(68px, calc(env(safe-area-inset-top) + 52px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      pointer-events: none;
+      text-align: center;
+      padding: 6px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(224, 186, 109, 0.34);
+      background: rgba(18, 12, 9, 0.56);
+      backdrop-filter: blur(8px);
+      font-size: clamp(16px, 3.2vw, 26px);
+      font-style: italic;
+      letter-spacing: 0.05em;
+      color: #fff4dc;
+      text-shadow: 0 0 20px rgba(224, 186, 109, 0.45);
+      animation: greetingGlow 3.6s ease-in-out infinite;
+      white-space: nowrap;
+    }
+    .christmas-greeting span {
+      color: var(--gold);
+      font-style: normal;
+    }
+    @keyframes greetingGlow {
+      0%, 100% { box-shadow: 0 0 14px rgba(224, 186, 109, 0.14); }
+      50% { box-shadow: 0 0 26px rgba(224, 186, 109, 0.34); }
     }
 
     .wainscot {
@@ -210,7 +246,7 @@
       pointer-events: none;
     }
 
-    /* Falling Winter Snow & Warm Dust Motes */
+    /* Falling Winter Snow, Stars & Warm Dust Motes */
     #snowCanvas {
       position: absolute;
       inset: 0;
@@ -249,13 +285,13 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      transform: translateY(-3vh);
+      transform: translateY(1vh);
       animation: frameFloat 5.2s ease-in-out infinite;
     }
     .frame-station:nth-child(even) { animation-delay: -2.6s; }
     @keyframes frameFloat {
-      0%, 100% { transform: translateY(-3vh); }
-      50% { transform: translateY(-4.3vh); }
+      0%, 100% { transform: translateY(1vh); }
+      50% { transform: translateY(-0.6vh); }
     }
 
     .spotlight {
@@ -395,7 +431,7 @@
       transform: translateY(4px);
     }
 
-    /* Walking Silhouettes */
+    /* Walking Silhouettes (Warm White) */
     .walkers {
       position: fixed;
       left: 50%;
@@ -403,7 +439,7 @@
       transform: translateX(-50%);
       z-index: 12;
       pointer-events: none;
-      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.85));
+      filter: drop-shadow(0 0 16px rgba(255, 244, 220, 0.42)) drop-shadow(0 10px 16px rgba(0, 0, 0, 0.65));
     }
     .walker-svg {
       width: clamp(132px, 22vw, 176px);
@@ -606,9 +642,13 @@
       </svg>
     </div>
 
+    <div class="christmas-greeting" aria-hidden="true">
+      ✦ Merry Christmas <span>Georgette</span> ✦
+    </div>
+
     <div class="wainscot"></div>
 
-    <!-- Falling Snow & Warm Dust Motes -->
+    <!-- Falling Snow, Stars & Warm Dust Motes -->
     <canvas id="snowCanvas"></canvas>
 
     <div class="hud-top">
@@ -628,9 +668,9 @@
     </div>
     <div class="floor" aria-hidden="true"></div>
 
-    <!-- Walking Silhouettes -->
+    <!-- Walking Silhouettes (Warm White) -->
     <div class="walkers" id="walkers" aria-hidden="true">
-      <svg class="walker-svg" viewBox="0 0 160 175" fill="#070504">
+      <svg class="walker-svg" viewBox="0 0 160 175" fill="#fbf6ee">
         <circle cx="59" cy="34" r="12" />
         <path d="M44 52 Q59 46 74 52 L77 104 L42 104 Z" />
         <path class="leg-a" d="M49 102 L45 162 L55 162 L59 102 Z" />
@@ -639,7 +679,7 @@
         <path d="M88 55 Q101 50 114 55 L120 124 L83 124 Z" />
         <path class="leg-c" d="M92 106 L87 162 L96 162 L100 106 Z" />
         <path class="leg-d" d="M103 106 L110 162 L119 162 L111 106 Z" />
-        <path d="M72 82 Q86 90 92 84" stroke="#070504" stroke-width="6" fill="none" stroke-linecap="round" />
+        <path d="M72 82 Q86 90 92 84" stroke="#fbf6ee" stroke-width="6" fill="none" stroke-linecap="round" />
       </svg>
     </div>
 
@@ -991,7 +1031,7 @@
     lbPrev.addEventListener("click", () => openLightbox((activeIndex - 1 + TOTAL_FRAMES) % TOTAL_FRAMES));
     lbNext.addEventListener("click", () => openLightbox((activeIndex + 1) % TOTAL_FRAMES));
 
-    // Snow + Warm Dust Motes
+    // Snow, Twinkling Stars & Warm Dust Motes
     const snowCanvas = document.getElementById("snowCanvas");
     const snowCtx = snowCanvas.getContext("2d");
     let flakes = [];
@@ -1001,25 +1041,44 @@
       snowCanvas.width = window.innerWidth * dpr;
       snowCanvas.height = window.innerHeight * dpr;
       snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.min(82, Math.max(32, Math.floor(window.innerWidth / 16)));
+      const count = Math.min(96, Math.max(38, Math.floor(window.innerWidth / 14)));
       flakes = Array.from({ length: count }, (_, i) => {
-        const isGoldMote = i % 4 === 0;
+        const isStar = i % 7 === 0;
+        const isGoldMote = !isStar && i % 4 === 0;
         return {
           x: Math.random() * window.innerWidth,
           y: Math.random() * window.innerHeight,
-          r: isGoldMote ? 1.1 + Math.random() * 1.5 : 1.4 + Math.random() * 2.5,
+          r: isStar ? 2.4 + Math.random() * 1.4 : isGoldMote ? 1.1 + Math.random() * 1.5 : 1.4 + Math.random() * 2.5,
           vx: (Math.random() - 0.5) * 0.45,
-          vy: isGoldMote ? -0.14 - Math.random() * 0.16 : 0.35 + Math.random() * 0.65,
+          vy: isGoldMote ? -0.14 - Math.random() * 0.16 : isStar ? 0.18 + Math.random() * 0.25 : 0.35 + Math.random() * 0.65,
           phase: Math.random() * Math.PI * 2,
-          isGoldMote
+          isGoldMote,
+          isStar
         };
       });
+    }
+
+    function drawStar(x, y, r, alpha) {
+      snowCtx.save();
+      snowCtx.translate(x, y);
+      snowCtx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        snowCtx.rotate(Math.PI / 4);
+        snowCtx.moveTo(0, -r * 1.6);
+        snowCtx.lineTo(r * 0.38, -r * 0.38);
+        snowCtx.lineTo(r * 1.6, 0);
+        snowCtx.lineTo(r * 0.38, r * 0.38);
+      }
+      snowCtx.closePath();
+      snowCtx.fillStyle = `rgba(255, 224, 150, ${alpha})`;
+      snowCtx.fill();
+      snowCtx.restore();
     }
 
     function drawSnow() {
       snowCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       for (const f of flakes) {
-        f.phase += 0.015;
+        f.phase += 0.025;
         f.x += f.vx + Math.sin(f.phase) * (f.isGoldMote ? 0.15 : 0.35);
         f.y += f.vy;
 
@@ -1028,12 +1087,17 @@
         if (f.x < -12) f.x = window.innerWidth + 12;
         if (f.x > window.innerWidth + 12) f.x = -12;
 
-        snowCtx.beginPath();
-        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        snowCtx.fillStyle = f.isGoldMote
-          ? "rgba(242, 206, 134, 0.45)"
-          : "rgba(252, 248, 240, 0.76)";
-        snowCtx.fill();
+        if (f.isStar) {
+          const alpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(f.phase * 2));
+          drawStar(f.x, f.y, f.r, alpha);
+        } else {
+          snowCtx.beginPath();
+          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = f.isGoldMote
+            ? "rgba(242, 206, 134, 0.45)"
+            : "rgba(252, 248, 240, 0.78)";
+          snowCtx.fill();
+        }
       }
       requestAnimationFrame(drawSnow);
     }
