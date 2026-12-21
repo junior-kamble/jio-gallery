@@ -3,20 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>JioMuseum · Winter Edition</title>
+  <title>JioMuseum · 3D Winter Gallery</title>
   <style>
     :root {
-      --bg-deep: #090706;
-      --gold: #e0ba6d;
-      --gold-soft: rgba(224, 186, 109, 0.36);
-      --ivory: #f8f2e6;
-      --muted: #c6b79f;
-      --frame-dark: #24160f;
-      --frame-rim: #cfa658;
-      --holly: #7d1926;
-      --holly-dark: #420a12;
-      --pine: #1b3b2b;
-      --glass: rgba(16, 12, 10, 0.74);
+      --bg: #080605;
+      --gold: #e4be73;
+      --gold-soft: rgba(228, 190, 115, 0.38);
+      --ivory: #faf3e8;
+      --muted: #c8b8a0;
+      --holly: #8b1e2e;
+      --glass: rgba(14, 10, 8, 0.78);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -25,11 +21,17 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--bg-deep);
+      background: var(--bg);
       color: var(--ivory);
       font-family: Georgia, "Times New Roman", serif;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+    }
+
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
     }
 
     /* Entrance Gate */
@@ -41,10 +43,10 @@
       place-items: center;
       padding: 24px;
       background:
-        radial-gradient(circle at 50% 28%, rgba(224, 186, 109, 0.18), transparent 55%),
-        radial-gradient(circle at 80% 75%, rgba(125, 25, 38, 0.18), transparent 50%),
-        linear-gradient(180deg, #160f0b 0%, #080605 100%);
-      transition: opacity 0.7s ease, visibility 0.7s ease;
+        radial-gradient(circle at 50% 25%, rgba(228, 190, 115, 0.22), transparent 55%),
+        radial-gradient(circle at 80% 80%, rgba(139, 30, 46, 0.22), transparent 50%),
+        linear-gradient(180deg, #17100c 0%, #070504 100%);
+      transition: opacity 0.75s ease, visibility 0.75s ease;
     }
     #gate.hidden {
       opacity: 0;
@@ -52,13 +54,13 @@
       pointer-events: none;
     }
     .gate-card {
-      max-width: 450px;
+      max-width: 440px;
       width: 100%;
       text-align: center;
       padding: 40px 28px;
       border: 1px solid var(--gold-soft);
-      background: rgba(19, 14, 11, 0.88);
-      box-shadow: 0 26px 90px rgba(0, 0, 0, 0.8);
+      background: rgba(18, 13, 10, 0.9);
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85);
     }
     .gate-eyebrow {
       font-family: system-ui, -apple-system, sans-serif;
@@ -69,7 +71,7 @@
       margin-bottom: 14px;
     }
     .gate-title {
-      font-size: clamp(30px, 6.5vw, 42px);
+      font-size: clamp(32px, 6.5vw, 44px);
       font-weight: normal;
       letter-spacing: 0.04em;
       margin-bottom: 12px;
@@ -84,7 +86,7 @@
     #enterBtn {
       appearance: none;
       border: 1px solid var(--gold);
-      background: linear-gradient(180deg, rgba(125, 25, 38, 0.55), rgba(224, 186, 109, 0.2));
+      background: linear-gradient(180deg, rgba(139, 30, 46, 0.65), rgba(228, 190, 115, 0.22));
       color: var(--ivory);
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 13px;
@@ -96,264 +98,15 @@
     }
     #enterBtn:hover {
       transform: translateY(-1px);
-      box-shadow: 0 0 28px rgba(224, 186, 109, 0.25);
+      box-shadow: 0 0 32px rgba(228, 190, 115, 0.28);
     }
 
-    /* Stage */
-    #stage {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-    }
-
-    .parallax-back {
-      position: absolute;
-      inset: 0;
-      will-change: transform;
-      background:
-        radial-gradient(ellipse 75% 42% at 50% 22%, rgba(242, 198, 118, 0.15), transparent 72%),
-        linear-gradient(180deg, #120c09 0%, #1f140e 58%, #110b08 100%);
-    }
-
-    /* Animation 1: Festive Garland & Twinkling Fairy Lights */
-    .garland-wrap {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 68px;
-      z-index: 8;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .garland-svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-    .bulb {
-      animation: twinkle 2.4s ease-in-out infinite;
-    }
-    .bulb:nth-child(2n) { animation-delay: -0.8s; animation-duration: 2.9s; }
-    .bulb:nth-child(3n) { animation-delay: -1.6s; animation-duration: 2.1s; }
-    @keyframes twinkle {
-      0%, 100% { opacity: 0.45; filter: drop-shadow(0 0 2px currentColor); }
-      50% { opacity: 1; filter: drop-shadow(0 0 9px currentColor); }
-    }
-
-    .wainscot {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 22%;
-      height: 15%;
-      border-top: 2px solid rgba(224, 186, 109, 0.24);
-      border-bottom: 1px solid rgba(224, 186, 109, 0.12);
-      background: linear-gradient(180deg, rgba(36, 22, 15, 0.6), rgba(14, 10, 7, 0.88));
-      pointer-events: none;
-    }
-
-    /* Animation 2: Falling Winter Snow & Warm Dust Motes Canvas */
-    #snowCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 9;
-    }
-
-    /* Scroll Track */
-    .gallery-scroll {
-      position: relative;
-      z-index: 5;
-      width: 100%;
-      height: 100%;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
-    }
-    .gallery-scroll::-webkit-scrollbar { display: none; }
-
-    .hallway {
-      position: relative;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      padding: 0 38vw;
-      gap: clamp(58px, 9vw, 132px);
-      width: max-content;
-    }
-
-    .frame-station {
-      position: relative;
-      flex: 0 0 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transform: translateY(-3vh);
-    }
-
-    .spotlight {
-      position: absolute;
-      top: -28vh;
-      width: 270px;
-      height: 45vh;
-      pointer-events: none;
-      background: conic-gradient(
-        from 180deg at 50% 0%,
-        transparent 158deg,
-        rgba(248, 211, 138, 0.15) 174deg,
-        rgba(248, 211, 138, 0.22) 180deg,
-        rgba(248, 211, 138, 0.15) 186deg,
-        transparent 202deg
-      );
-      filter: blur(8px);
-      z-index: 1;
-    }
-
-    .wreath-dot {
-      position: relative;
-      z-index: 3;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #d9384e, var(--holly-dark));
-      border: 2px solid var(--gold);
-      margin-bottom: -7px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
-    }
-
-    .frame-btn {
-      position: relative;
-      z-index: 2;
-      appearance: none;
-      border: 8px solid var(--frame-dark);
-      outline: 1.5px solid var(--frame-rim);
-      outline-offset: -5px;
-      background: #0d0906;
-      padding: 10px;
-      cursor: pointer;
-      box-shadow:
-        0 18px 42px rgba(0, 0, 0, 0.76),
-        0 0 38px rgba(224, 186, 109, 0.13);
-      transition: transform 0.28s ease, box-shadow 0.28s ease;
-    }
-    .frame-btn:hover,
-    .frame-btn:focus-visible {
-      transform: translateY(-4px) scale(1.015);
-      box-shadow:
-        0 24px 54px rgba(0, 0, 0, 0.88),
-        0 0 50px rgba(224, 186, 109, 0.26);
-    }
-
-    .frame-mat {
-      width: clamp(190px, 34vw, 290px);
-      aspect-ratio: 4 / 5;
-      overflow: hidden;
-      background: #19130e;
-    }
-    .frame-mat img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .plaque {
-      margin-top: 12px;
-      padding: 4px 12px;
-      border: 1px solid rgba(224, 186, 109, 0.36);
-      background: rgba(18, 13, 9, 0.9);
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      color: var(--gold);
-      white-space: nowrap;
-    }
-
-    /* Floor & Velvet Rope */
-    .floor {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 24%;
-      z-index: 4;
-      pointer-events: none;
-      background: linear-gradient(180deg, rgba(14, 10, 7, 0.94) 0%, #1d140e 18%, #090604 100%);
-      border-top: 1px solid rgba(224, 186, 109, 0.24);
-    }
-    .rope-track {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 14.5%;
-      height: 28px;
-      z-index: 7;
-      pointer-events: none;
-      display: flex;
-      align-items: center;
-    }
-    .rope-line {
-      width: 100%;
-      height: 5px;
-      border-radius: 999px;
-      background: repeating-linear-gradient(
-        90deg,
-        var(--holly) 0 12px,
-        var(--holly-dark) 12px 16px
-      );
-      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.75);
-      transform: translateY(4px);
-    }
-
-    /* Walking Silhouettes */
-    .walkers {
-      position: fixed;
-      left: 50%;
-      bottom: 6.5%;
-      transform: translateX(-50%);
-      z-index: 12;
-      pointer-events: none;
-      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.85));
-    }
-    .walker-svg {
-      width: clamp(132px, 22vw, 176px);
-      height: auto;
-      overflow: visible;
-    }
-    .leg-a { transform-origin: 54px 102px; }
-    .leg-b { transform-origin: 64px 102px; }
-    .leg-c { transform-origin: 96px 104px; }
-    .leg-d { transform-origin: 106px 104px; }
-    .walkers.walking .leg-a { animation: strideA 0.9s ease-in-out infinite; }
-    .walkers.walking .leg-b { animation: strideB 0.9s ease-in-out infinite; }
-    .walkers.walking .leg-c { animation: strideB 0.9s ease-in-out infinite; }
-    .walkers.walking .leg-d { animation: strideA 0.9s ease-in-out infinite; }
-    .walkers.walking .walker-svg { animation: bob 0.45s ease-in-out infinite; }
-
-    @keyframes strideA {
-      0%, 100% { transform: rotate(16deg); }
-      50% { transform: rotate(-16deg); }
-    }
-    @keyframes strideB {
-      0%, 100% { transform: rotate(-16deg); }
-      50% { transform: rotate(16deg); }
-    }
-    @keyframes bob {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-3px); }
-    }
-
-    /* Floating Controls */
+    /* HUD */
     .hud-top {
       position: fixed;
       top: max(14px, env(safe-area-inset-top));
-      left: 16px;
-      right: 16px;
+      left: 14px;
+      right: 14px;
       z-index: 20;
       display: flex;
       justify-content: space-between;
@@ -367,12 +120,60 @@
       border: 1px solid var(--gold-soft);
       background: var(--glass);
       backdrop-filter: blur(10px);
-      color: var(--ivory);
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 12px;
       letter-spacing: 0.08em;
+      color: var(--ivory);
     }
-    .hud-audio { display: inline-flex; gap: 6px; pointer-events: auto; }
+    .hud-audio { display: flex; gap: 6px; pointer-events: auto; }
+
+    #audioStatus {
+      position: fixed;
+      top: max(58px, calc(env(safe-area-inset-top) + 46px));
+      right: 14px;
+      z-index: 20;
+      max-width: 240px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(139, 30, 46, 0.9);
+      border: 1px solid rgba(255, 210, 160, 0.4);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 11px;
+      color: #fff;
+      display: none;
+    }
+
+    .caption-banner {
+      position: fixed;
+      bottom: max(76px, calc(env(safe-area-inset-bottom) + 64px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 18;
+      text-align: center;
+      pointer-events: auto;
+      cursor: pointer;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-soft);
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      max-width: 90vw;
+    }
+    .caption-title {
+      font-size: 14px;
+      color: var(--ivory);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .caption-date {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 2px;
+    }
 
     .hud-bottom {
       position: fixed;
@@ -382,7 +183,7 @@
       z-index: 20;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
     .ctrl-btn {
       appearance: none;
@@ -392,15 +193,16 @@
       color: var(--ivory);
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 13px;
-      padding: 11px 16px;
+      padding: 10px 15px;
       border-radius: 999px;
       cursor: pointer;
+      white-space: nowrap;
       transition: border-color 0.2s ease, background 0.2s ease;
     }
     .ctrl-btn:hover,
     .ctrl-btn.active {
       border-color: var(--gold);
-      background: rgba(224, 186, 109, 0.24);
+      background: rgba(228, 190, 115, 0.24);
     }
 
     /* Lightbox */
@@ -412,15 +214,12 @@
       place-items: center;
       padding: 20px;
       background: rgba(5, 4, 3, 0.92);
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
       opacity: 0;
       visibility: hidden;
       transition: opacity 0.25s ease, visibility 0.25s ease;
     }
-    #lightbox.open {
-      opacity: 1;
-      visibility: visible;
-    }
+    #lightbox.open { opacity: 1; visibility: visible; }
     .lightbox-panel {
       position: relative;
       max-width: min(860px, 94vw);
@@ -428,45 +227,32 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
-      padding: 18px;
+      gap: 12px;
+      padding: 16px;
       border: 1px solid var(--gold-soft);
       background: #140e0a;
-      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.88);
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.9);
     }
     .lightbox-panel img {
       max-width: 100%;
-      max-height: 68dvh;
+      max-height: 66dvh;
       object-fit: contain;
       display: block;
-    }
-    .lightbox-caption {
-      text-align: center;
-      font-size: clamp(15px, 2.4vw, 18px);
-      color: var(--ivory);
-    }
-    .lightbox-date {
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 12px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-top: 4px;
     }
     .lightbox-close {
       position: absolute;
       top: 10px;
       right: 12px;
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       border: 1px solid var(--gold-soft);
-      background: rgba(15, 10, 7, 0.88);
+      background: rgba(15, 10, 7, 0.9);
       color: var(--ivory);
       font-size: 18px;
       cursor: pointer;
     }
-    .lightbox-nav { display: flex; gap: 12px; }
+    .lightbox-nav { display: flex; gap: 10px; }
   </style>
 </head>
 <body>
@@ -474,91 +260,47 @@
   <!-- Gate -->
   <section id="gate" aria-label="JioMuseum Entrance">
     <div class="gate-card">
-      <div class="gate-eyebrow">Christmas Edition · 30 Frames</div>
+      <div class="gate-eyebrow">Christmas 3D Edition · 30 Frames</div>
       <h1 class="gate-title">JioMuseum</h1>
       <p class="gate-copy">
-        A warm winter gallery made for you—walk through thirty memories under soft snow and candlelit gold.
+        Step inside a glowing 3D winter gallery and walk together past thirty framed memories under falling snow.
       </p>
       <button id="enterBtn" type="button">Enter the Museum</button>
     </div>
   </section>
 
-  <!-- Stage -->
-  <main id="stage">
-    <div class="parallax-back" id="parallaxBack"></div>
+  <!-- 3D WebGL Canvas -->
+  <div id="canvas-wrap"></div>
 
-    <!-- Animation 1: Winter Garland + Twinkling Fairy Lights -->
-    <div class="garland-wrap" aria-hidden="true">
-      <svg class="garland-svg" viewBox="0 0 1200 72" preserveAspectRatio="none">
-        <path d="M0 10 Q150 48 300 10 T600 10 T900 10 T1200 10" fill="none" stroke="#1c3c2c" stroke-width="7" />
-        <path d="M0 12 Q150 50 300 12 T600 12 T900 12 T1200 12" fill="none" stroke="#c89e52" stroke-width="1.4" stroke-dasharray="6 8" />
-        <g class="bulb" color="#f5cf7a"><circle cx="75" cy="31" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#e0485c"><circle cx="150" cy="39" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#fff3d1"><circle cx="225" cy="31" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#f5cf7a"><circle cx="375" cy="31" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#e0485c"><circle cx="450" cy="39" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#fff3d1"><circle cx="525" cy="31" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#f5cf7a"><circle cx="675" cy="31" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#e0485c"><circle cx="750" cy="39" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#fff3d1"><circle cx="825" cy="31" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#f5cf7a"><circle cx="975" cy="31" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#e0485c"><circle cx="1050" cy="39" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#fff3d1"><circle cx="1125" cy="31" r="4.5" fill="currentColor" /></g>
-      </svg>
+  <!-- HUD -->
+  <div class="hud-top">
+    <div class="hud-pill" id="counterPill">Frame 01 / 30</div>
+    <div class="hud-audio">
+      <button class="ctrl-btn" id="audioToggleBtn" type="button">Play</button>
+      <button class="ctrl-btn" id="muteToggleBtn" type="button">Mute</button>
     </div>
+  </div>
+  <div id="audioStatus"></div>
 
-    <div class="wainscot"></div>
+  <div class="caption-banner" id="captionBanner" title="Tap to zoom frame">
+    <div class="caption-title" id="captionTitle">Winter Memory 01</div>
+    <div class="caption-date" id="captionDate">December 2026 · Tap frame to zoom</div>
+  </div>
 
-    <!-- Animation 2: Falling Snow & Warm Dust Motes -->
-    <canvas id="snowCanvas"></canvas>
-
-    <div class="hud-top">
-      <div class="hud-pill" id="counterPill">Frame 01 / 30</div>
-      <div class="hud-audio">
-        <button class="ctrl-btn" id="audioToggleBtn" type="button">Pause</button>
-        <button class="ctrl-btn" id="muteToggleBtn" type="button">Mute</button>
-      </div>
-    </div>
-
-    <div class="gallery-scroll" id="galleryScroll" tabindex="0" aria-label="JioMuseum hallway">
-      <div class="hallway" id="hallway"></div>
-    </div>
-
-    <div class="rope-track" aria-hidden="true">
-      <div class="rope-line"></div>
-    </div>
-    <div class="floor" aria-hidden="true"></div>
-
-    <!-- Walking Silhouettes -->
-    <div class="walkers" id="walkers" aria-hidden="true">
-      <svg class="walker-svg" viewBox="0 0 160 175" fill="#070504">
-        <circle cx="59" cy="34" r="12" />
-        <path d="M44 52 Q59 46 74 52 L77 104 L42 104 Z" />
-        <path class="leg-a" d="M49 102 L45 162 L55 162 L59 102 Z" />
-        <path class="leg-b" d="M60 102 L68 162 L77 162 L69 102 Z" />
-        <circle cx="101" cy="39" r="11" />
-        <path d="M88 55 Q101 50 114 55 L120 124 L83 124 Z" />
-        <path class="leg-c" d="M92 106 L87 162 L96 162 L100 106 Z" />
-        <path class="leg-d" d="M103 106 L110 162 L119 162 L111 106 Z" />
-        <path d="M72 82 Q86 90 92 84" stroke="#070504" stroke-width="6" fill="none" stroke-linecap="round" />
-      </svg>
-    </div>
-
-    <div class="hud-bottom">
-      <button class="ctrl-btn" id="prevBtn" type="button" aria-label="Previous frame">←</button>
-      <button class="ctrl-btn" id="walkBtn" type="button">Walk Together ▶</button>
-      <button class="ctrl-btn" id="nextBtn" type="button" aria-label="Next frame">→</button>
-    </div>
-  </main>
+  <div class="hud-bottom">
+    <button class="ctrl-btn" id="prevBtn" type="button" aria-label="Previous frame">←</button>
+    <button class="ctrl-btn" id="walkBtn" type="button">Walk Together ▶</button>
+    <button class="ctrl-btn" id="nextBtn" type="button" aria-label="Next frame">→</button>
+  </div>
 
   <!-- Lightbox -->
-  <div id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxCaption">
+  <div id="lightbox" role="dialog" aria-modal="true">
     <div class="lightbox-panel">
-      <button class="lightbox-close" id="closeLightbox" type="button" aria-label="Close frame">×</button>
+      <button class="lightbox-close" id="closeLightbox" type="button">×</button>
       <img id="lightboxImg" src="" alt="" />
-      <div>
-        <div class="lightbox-caption" id="lightboxCaption"></div>
-        <div class="lightbox-date" id="lightboxDate"></div>
+      <div style="text-align:center;">
+        <div id="lbTitle" style="font-size:17px;"></div>
+        <div id="lbDate" style="font-family:system-ui,sans-serif;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);margin-top:4px;"></div>
       </div>
       <div class="lightbox-nav">
         <button class="ctrl-btn" id="lbPrev" type="button">← Prev</button>
@@ -567,295 +309,454 @@
     </div>
   </div>
 
-  <audio id="bgAudio" src="audio/song.mp3" preload="metadata" loop></audio>
+  <audio id="bgAudio" src="audio/song.mp3" preload="auto" loop></audio>
 
-  <script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+
     const TOTAL_FRAMES = 30;
+    const SPACING = 7.2; // Distance between frames along the hallway
+    const HALL_LENGTH = (TOTAL_FRAMES + 2) * SPACING;
 
-    // Edit captions and dates below before deploying.
+    // Edit captions & dates freely:
     const CAPTIONS = Array.from({ length: TOTAL_FRAMES }, (_, i) => ({
       title: `Winter Memory ${String(i + 1).padStart(2, "0")}`,
       date: "December 2026"
     }));
 
-    const hallway = document.getElementById("hallway");
-    const scrollEl = document.getElementById("galleryScroll");
-    const parallaxBack = document.getElementById("parallaxBack");
-    const counterPill = document.getElementById("counterPill");
-    const walkersEl = document.getElementById("walkers");
-
+    // DOM
+    const wrap = document.getElementById("canvas-wrap");
     const gate = document.getElementById("gate");
     const enterBtn = document.getElementById("enterBtn");
     const bgAudio = document.getElementById("bgAudio");
     const audioToggleBtn = document.getElementById("audioToggleBtn");
     const muteToggleBtn = document.getElementById("muteToggleBtn");
-
+    const audioStatus = document.getElementById("audioStatus");
+    const counterPill = document.getElementById("counterPill");
+    const captionBanner = document.getElementById("captionBanner");
+    const captionTitle = document.getElementById("captionTitle");
+    const captionDate = document.getElementById("captionDate");
     const prevBtn = document.getElementById("prevBtn");
     const nextBtn = document.getElementById("nextBtn");
     const walkBtn = document.getElementById("walkBtn");
 
     const lightbox = document.getElementById("lightbox");
     const lightboxImg = document.getElementById("lightboxImg");
-    const lightboxCaption = document.getElementById("lightboxCaption");
-    const lightboxDate = document.getElementById("lightboxDate");
+    const lbTitle = document.getElementById("lbTitle");
+    const lbDate = document.getElementById("lbDate");
     const closeLightbox = document.getElementById("closeLightbox");
     const lbPrev = document.getElementById("lbPrev");
     const lbNext = document.getElementById("lbNext");
 
-    let activeIndex = 0;
-    let isAutoWalking = false;
-    let walkRafId = null;
-    let walkStopTimer = null;
-    let stations = [];
-
-    function buildHallway() {
-      const frag = document.createDocumentFragment();
-      for (let i = 0; i < TOTAL_FRAMES; i++) {
-        const num = i + 1;
-        const meta = CAPTIONS[i] || { title: `Frame ${num}`, date: "" };
-
-        const station = document.createElement("article");
-        station.className = "frame-station";
-
-        const spot = document.createElement("div");
-        spot.className = "spotlight";
-        spot.setAttribute("aria-hidden", "true");
-
-        const wreath = document.createElement("div");
-        wreath.className = "wreath-dot";
-        wreath.setAttribute("aria-hidden", "true");
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "frame-btn";
-        btn.setAttribute("aria-label", `Open ${meta.title}`);
-
-        const mat = document.createElement("div");
-        mat.className = "frame-mat";
-
-        const img = document.createElement("img");
-        img.src = `images/${num}.jpg`;
-        img.alt = meta.title;
-        img.loading = "lazy";
-        img.decoding = "async";
-
-        mat.appendChild(img);
-        btn.appendChild(mat);
-
-        const plaque = document.createElement("div");
-        plaque.className = "plaque";
-        plaque.textContent = `${String(num).padStart(2, "0")} · ${meta.title}`;
-
-        btn.addEventListener("click", () => openLightbox(i));
-        station.append(spot, wreath, btn, plaque);
-        frag.appendChild(station);
-      }
-      hallway.appendChild(frag);
-      stations = Array.from(hallway.querySelectorAll(".frame-station"));
+    function showAudioError(msg) {
+      audioStatus.textContent = msg;
+      audioStatus.style.display = "block";
     }
+    bgAudio.addEventListener("error", () => {
+      showAudioError("Audio failed to load. Check that audio/song.mp3 exists (lowercase) in your repo.");
+    });
 
-    function setWalkingVisual(active) {
-      walkersEl.classList.toggle("walking", active);
-    }
-
-    function triggerBriefWalk() {
-      if (isAutoWalking) return;
-      setWalkingVisual(true);
-      clearTimeout(walkStopTimer);
-      walkStopTimer = setTimeout(() => setWalkingVisual(false), 650);
-    }
-
-    function updateActiveFrame() {
-      if (!stations.length) return;
-      const center = scrollEl.scrollLeft + scrollEl.clientWidth / 2;
-      let bestIdx = 0;
-      let bestDist = Infinity;
-
-      stations.forEach((el, idx) => {
-        const elCenter = el.offsetLeft + el.offsetWidth / 2;
-        const dist = Math.abs(elCenter - center);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestIdx = idx;
-        }
-      });
-
-      activeIndex = bestIdx;
-      counterPill.textContent = `Frame ${String(activeIndex + 1).padStart(2, "0")} / ${TOTAL_FRAMES}`;
-
-      const maxScroll = Math.max(1, scrollEl.scrollWidth - scrollEl.clientWidth);
-      const progress = scrollEl.scrollLeft / maxScroll;
-      parallaxBack.style.transform = `translate3d(${-progress * 90}px, 0, 0)`;
-    }
-
-    function scrollToFrame(index) {
-      const clamped = Math.max(0, Math.min(TOTAL_FRAMES - 1, index));
-      const el = stations[clamped];
-      if (!el) return;
-      const target = el.offsetLeft + el.offsetWidth / 2 - scrollEl.clientWidth / 2;
-      scrollEl.scrollTo({ left: target, behavior: "smooth" });
-      triggerBriefWalk();
-    }
-
-    function stepAutoWalk() {
-      if (!isAutoWalking) return;
-      const maxScroll = scrollEl.scrollWidth - scrollEl.clientWidth;
-      if (scrollEl.scrollLeft >= maxScroll - 2) {
-        stopAutoWalk();
-        return;
-      }
-      scrollEl.scrollLeft += 1.15;
-      walkRafId = requestAnimationFrame(stepAutoWalk);
-    }
-
-    function startAutoWalk() {
-      if (isAutoWalking) return;
-      isAutoWalking = true;
-      walkBtn.textContent = "Pause Walk ❚❚";
-      walkBtn.classList.add("active");
-      setWalkingVisual(true);
-      walkRafId = requestAnimationFrame(stepAutoWalk);
-    }
-
-    function stopAutoWalk() {
-      isAutoWalking = false;
-      walkBtn.textContent = "Walk Together ▶";
-      walkBtn.classList.remove("active");
-      setWalkingVisual(false);
-      if (walkRafId) cancelAnimationFrame(walkRafId);
-    }
-
-    function openLightbox(index) {
-      stopAutoWalk();
-      activeIndex = Math.max(0, Math.min(TOTAL_FRAMES - 1, index));
-      const meta = CAPTIONS[activeIndex] || { title: `Frame ${activeIndex + 1}`, date: "" };
-      lightboxImg.src = `images/${activeIndex + 1}.jpg`;
-      lightboxImg.alt = meta.title;
-      lightboxCaption.textContent = meta.title;
-      lightboxDate.textContent = meta.date;
-      lightboxDate.style.display = meta.date ? "block" : "none";
-      lightbox.classList.add("open");
-    }
-
-    function closeLightboxModal() {
-      lightbox.classList.remove("open");
-    }
-
-    enterBtn.addEventListener("click", async () => {
-      gate.classList.add("hidden");
+    async function tryPlayAudio() {
       try {
         await bgAudio.play();
         audioToggleBtn.textContent = "Pause";
-      } catch {
+        audioStatus.style.display = "none";
+      } catch (err) {
         audioToggleBtn.textContent = "Play";
+        showAudioError("Tap Play to start audio/song.mp3 (or verify the file is uploaded).");
       }
+    }
+
+    // Three.js Scene
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0c0907);
+    scene.fog = new THREE.FogExp2(0x0c0907, 0.022);
+
+    const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 160);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    wrap.appendChild(renderer.domElement);
+
+    // Lighting
+    scene.add(new THREE.AmbientLight(0xffe6c0, 0.55));
+    const hemi = new THREE.HemisphereLight(0xfff0d4, 0x261810, 0.65);
+    scene.add(hemi);
+
+    // Floor & Back Gallery Wall
+    const floorMat = new THREE.MeshStandardMaterial({
+      color: 0x2b2018,
+      roughness: 0.35,
+      metalness: 0.15
+    });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(HALL_LENGTH + 40, 26), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(HALL_LENGTH / 2 - SPACING, 0, 2);
+    scene.add(floor);
+
+    const wallMat = new THREE.MeshStandardMaterial({
+      color: 0x1b1410,
+      roughness: 0.9,
+      metalness: 0.05
+    });
+    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(HALL_LENGTH + 40, 14), wallMat);
+    backWall.position.set(HALL_LENGTH / 2 - SPACING, 6.2, -3.5);
+    scene.add(backWall);
+
+    // Ceiling & Velvet Carpet Runner
+    const ceiling = new THREE.Mesh(
+      new THREE.PlaneGeometry(HALL_LENGTH + 40, 26),
+      new THREE.MeshStandardMaterial({ color: 0x120d0a, roughness: 0.95 })
+    );
+    ceiling.rotation.x = Math.PI / 2;
+    ceiling.position.set(HALL_LENGTH / 2 - SPACING, 11.2, 2);
+    scene.add(ceiling);
+
+    const carpet = new THREE.Mesh(
+      new THREE.PlaneGeometry(HALL_LENGTH + 20, 3.2),
+      new THREE.MeshStandardMaterial({ color: 0x5c111e, roughness: 0.85 })
+    );
+    carpet.rotation.x = -Math.PI / 2;
+    carpet.position.set(HALL_LENGTH / 2 - SPACING, 0.015, 2.2);
+    scene.add(carpet);
+
+    // Gold Rail Trim along the bottom of the wall
+    const trim = new THREE.Mesh(
+      new THREE.BoxGeometry(HALL_LENGTH + 30, 0.16, 0.25),
+      new THREE.MeshStandardMaterial({ color: 0xd9b162, metalness: 0.75, roughness: 0.3 })
+    );
+    trim.position.set(HALL_LENGTH / 2 - SPACING, 0.9, -3.35);
+    scene.add(trim);
+
+    // Festive Garland + Twinkling Fairy Lights along ceiling
+    const bulbMeshes = [];
+    const bulbColors = [0xffd97d, 0xe03e52, 0xfff5db];
+    const pineMat = new THREE.MeshStandardMaterial({ color: 0x193b2a, roughness: 0.9 });
+    for (let x = -SPACING; x < HALL_LENGTH; x += 1.6) {
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.38, 8, 8), pineMat);
+      const sag = Math.sin((x / SPACING) * Math.PI) * 0.45;
+      puff.position.set(x, 8.8 - Math.abs(sag), -3.15);
+      puff.scale.set(1.4, 0.75, 0.6);
+      scene.add(puff);
+
+      if (Math.round(x * 10) % 2 === 0) {
+        const col = bulbColors[Math.abs(Math.floor(x)) % bulbColors.length];
+        const bMat = new THREE.MeshBasicMaterial({ color: col });
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), bMat);
+        bulb.position.set(x, 8.45 - Math.abs(sag), -2.95);
+        scene.add(bulb);
+        bulbMeshes.push({ mesh: bulb, phase: x * 0.9 });
+      }
+    }
+
+    // Build 30 3D Picture Frames + Spotlights
+    const texLoader = new THREE.TextureLoader();
+    const frameMeshes = [];
+    const frameGoldMat = new THREE.MeshStandardMaterial({
+      color: 0xd6ad5c,
+      metalness: 0.78,
+      roughness: 0.28
+    });
+    const matBoardMat = new THREE.MeshStandardMaterial({ color: 0xf4ece0, roughness: 0.95 });
+
+    for (let i = 0; i < TOTAL_FRAMES; i++) {
+      const x = i * SPACING;
+      const group = new THREE.Group();
+      group.position.set(x, 4.1, -3.28);
+
+      const outer = new THREE.Mesh(new THREE.BoxGeometry(3.55, 4.35, 0.24), frameGoldMat);
+      group.add(outer);
+
+      const matBoard = new THREE.Mesh(new THREE.PlaneGeometry(3.12, 3.92), matBoardMat);
+      matBoard.position.z = 0.13;
+      group.add(matBoard);
+
+      const photoMat = new THREE.MeshStandardMaterial({ color: 0x261d17, roughness: 0.5 });
+      const photoMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.78, 3.56), photoMat);
+      photoMesh.position.z = 0.145;
+      photoMesh.userData = { index: i };
+      group.add(photoMesh);
+      frameMeshes.push(photoMesh);
+
+      texLoader.load(
+        `images/${i + 1}.jpg`,
+        (tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          photoMesh.material.map = tex;
+          photoMesh.material.color.set(0xffffff);
+          photoMesh.material.needsUpdate = true;
+        },
+        undefined,
+        () => {
+          // Leave subtle dark placeholder if image missing or unsupported format
+        }
+      );
+
+      // Small red Christmas bow accent on top of each frame
+      const bow = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16, 10, 10),
+        new THREE.MeshStandardMaterial({ color: 0xa61f33, roughness: 0.45 })
+      );
+      bow.position.set(0, 2.28, 0.16);
+      group.add(bow);
+
+      // Warm overhead point light per frame
+      const spot = new THREE.PointLight(0xffdfb0, 9.5, 11, 1.5);
+      spot.position.set(x, 7.6, -1.0);
+      scene.add(spot);
+
+      scene.add(group);
+    }
+
+    // Stylized 3D Couple Silhouettes (holding hands, facing frames)
+    function makePerson({ height, suitColor, hairColor, scarfColor }) {
+      const p = new THREE.Group();
+      const suitMat = new THREE.MeshStandardMaterial({ color: suitColor, roughness: 0.55 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xe6c3a5, roughness: 0.65 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.85 });
+      const scarfMat = new THREE.MeshStandardMaterial({ color: scarfColor, roughness: 0.7 });
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, height * 0.42, 12), suitMat);
+      torso.position.y = height * 0.58;
+      p.add(torso);
+
+      const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.065, 8, 16), scarfMat);
+      scarf.rotation.x = Math.PI / 2;
+      scarf.position.y = height * 0.79;
+      p.add(scarf);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14), skinMat);
+      head.position.y = height * 0.92;
+      p.add(head);
+
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.255, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
+      hair.position.set(0, height * 0.94, 0.02);
+      hair.rotation.x = -0.25;
+      p.add(hair);
+
+      const legGeo = new THREE.CylinderGeometry(0.11, 0.09, height * 0.44, 10);
+      const legL = new THREE.Mesh(legGeo, suitMat);
+      legL.position.set(-0.13, height * 0.22, 0);
+      const legR = new THREE.Mesh(legGeo, suitMat);
+      legR.position.set(0.13, height * 0.22, 0);
+      p.add(legL, legR);
+
+      p.userData = { legL, legR };
+      return p;
+    }
+
+    const couple = new THREE.Group();
+    const him = makePerson({ height: 2.35, suitColor: 0x3b4d63, hairColor: 0x1b1512, scarfColor: 0x9b1f31 });
+    him.position.set(-0.42, 0, 0);
+    const her = makePerson({ height: 2.18, suitColor: 0xd9cfc2, hairColor: 0x3a2417, scarfColor: 0x9b1f31 });
+    her.position.set(0.42, 0, 0);
+    couple.add(him, her);
+    couple.position.set(0, 0, 1.55);
+    scene.add(couple);
+
+    // 3D Falling Snow & Golden Dust Particles
+    const SNOW_COUNT = 520;
+    const snowGeo = new THREE.BufferGeometry();
+    const snowPos = new Float32Array(SNOW_COUNT * 3);
+    const snowVel = new Float32Array(SNOW_COUNT);
+    for (let i = 0; i < SNOW_COUNT; i++) {
+      snowPos[i * 3] = Math.random() * (HALL_LENGTH + 20) - 10;
+      snowPos[i * 3 + 1] = Math.random() * 11;
+      snowPos[i * 3 + 2] = Math.random() * 14 - 4;
+      snowVel[i] = 0.015 + Math.random() * 0.03;
+    }
+    snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
+    const snowMat = new THREE.PointsMaterial({
+      color: 0xfff3dc,
+      size: 0.13,
+      transparent: true,
+      opacity: 0.78
+    });
+    const snowPoints = new THREE.Points(snowGeo, snowMat);
+    scene.add(snowPoints);
+
+    // Navigation & Auto-Tour State
+    let activeIndex = 0;
+    let currentX = 0;
+    let targetX = 0;
+    let isTouring = false;
+    let tourPauseTimer = 0;
+    let walkTime = 0;
+
+    function updateHUD() {
+      const meta = CAPTIONS[activeIndex] || { title: `Frame ${activeIndex + 1}`, date: "" };
+      counterPill.textContent = `Frame ${String(activeIndex + 1).padStart(2, "0")} / ${TOTAL_FRAMES}`;
+      captionTitle.textContent = meta.title;
+      captionDate.textContent = `${meta.date ? meta.date + " · " : ""}Tap frame to zoom`;
+    }
+
+    function goToFrame(idx) {
+      activeIndex = Math.max(0, Math.min(TOTAL_FRAMES - 1, idx));
+      targetX = activeIndex * SPACING;
+      updateHUD();
+    }
+
+    function openLightbox(idx) {
+      isTouring = false;
+      walkBtn.textContent = "Walk Together ▶";
+      walkBtn.classList.remove("active");
+      goToFrame(idx);
+      const meta = CAPTIONS[activeIndex];
+      lightboxImg.src = `images/${activeIndex + 1}.jpg`;
+      lbTitle.textContent = meta.title;
+      lbDate.textContent = meta.date || "";
+      lightbox.classList.add("open");
+    }
+
+    // Raycasting to tap any 3D frame
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let touchStartX = 0;
+
+    wrap.addEventListener("pointerdown", (e) => { touchStartX = e.clientX; });
+    wrap.addEventListener("pointerup", (e) => {
+      const dx = e.clientX - touchStartX;
+      if (Math.abs(dx) > 45) {
+        isTouring = false;
+        walkBtn.textContent = "Walk Together ▶";
+        walkBtn.classList.remove("active");
+        goToFrame(activeIndex + (dx < 0 ? 1 : -1));
+        return;
+      }
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(frameMeshes);
+      if (hits.length > 0) openLightbox(hits[0].object.userData.index);
     });
 
-    audioToggleBtn.addEventListener("click", async () => {
-      if (bgAudio.paused) {
-        try {
-          await bgAudio.play();
-          audioToggleBtn.textContent = "Pause";
-        } catch {}
-      } else {
+    // Events
+    enterBtn.addEventListener("click", () => {
+      gate.classList.add("hidden");
+      tryPlayAudio();
+    });
+    audioToggleBtn.addEventListener("click", () => {
+      if (bgAudio.paused) tryPlayAudio();
+      else {
         bgAudio.pause();
         audioToggleBtn.textContent = "Play";
       }
     });
-
     muteToggleBtn.addEventListener("click", () => {
       bgAudio.muted = !bgAudio.muted;
       muteToggleBtn.textContent = bgAudio.muted ? "Unmute" : "Mute";
     });
-
-    prevBtn.addEventListener("click", () => { stopAutoWalk(); scrollToFrame(activeIndex - 1); });
-    nextBtn.addEventListener("click", () => { stopAutoWalk(); scrollToFrame(activeIndex + 1); });
-    walkBtn.addEventListener("click", () => (isAutoWalking ? stopAutoWalk() : startAutoWalk()));
-
-    scrollEl.addEventListener("scroll", () => {
-      updateActiveFrame();
-      triggerBriefWalk();
-    }, { passive: true });
-
-    scrollEl.addEventListener("wheel", (e) => {
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-        stopAutoWalk();
-        scrollEl.scrollLeft += e.deltaY;
-        e.preventDefault();
-      }
-    }, { passive: false });
+    prevBtn.addEventListener("click", () => { isTouring = false; walkBtn.textContent = "Walk Together ▶"; walkBtn.classList.remove("active"); goToFrame(activeIndex - 1); });
+    nextBtn.addEventListener("click", () => { isTouring = false; walkBtn.textContent = "Walk Together ▶"; walkBtn.classList.remove("active"); goToFrame(activeIndex + 1); });
+    walkBtn.addEventListener("click", () => {
+      isTouring = !isTouring;
+      tourPauseTimer = 0;
+      walkBtn.textContent = isTouring ? "Pause Walk ❚❚" : "Walk Together ▶";
+      walkBtn.classList.toggle("active", isTouring);
+    });
+    captionBanner.addEventListener("click", () => openLightbox(activeIndex));
+    closeLightbox.addEventListener("click", () => lightbox.classList.remove("open"));
+    lightbox.addEventListener("click", (e) => { if (e.target === lightbox) lightbox.classList.remove("open"); });
+    lbPrev.addEventListener("click", () => openLightbox((activeIndex - 1 + TOTAL_FRAMES) % TOTAL_FRAMES));
+    lbNext.addEventListener("click", () => openLightbox((activeIndex + 1) % TOTAL_FRAMES));
 
     window.addEventListener("keydown", (e) => {
       if (lightbox.classList.contains("open")) {
-        if (e.key === "Escape") closeLightboxModal();
+        if (e.key === "Escape") lightbox.classList.remove("open");
         if (e.key === "ArrowLeft") openLightbox((activeIndex - 1 + TOTAL_FRAMES) % TOTAL_FRAMES);
         if (e.key === "ArrowRight") openLightbox((activeIndex + 1) % TOTAL_FRAMES);
         return;
       }
-      if (e.key === "ArrowLeft") { stopAutoWalk(); scrollToFrame(activeIndex - 1); }
-      if (e.key === "ArrowRight") { stopAutoWalk(); scrollToFrame(activeIndex + 1); }
+      if (e.key === "ArrowLeft") goToFrame(activeIndex - 1);
+      if (e.key === "ArrowRight") goToFrame(activeIndex + 1);
     });
 
-    closeLightbox.addEventListener("click", closeLightboxModal);
-    lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightboxModal(); });
-    lbPrev.addEventListener("click", () => openLightbox((activeIndex - 1 + TOTAL_FRAMES) % TOTAL_FRAMES));
-    lbNext.addEventListener("click", () => openLightbox((activeIndex + 1) % TOTAL_FRAMES));
-
-    // Snow + Warm Dust Motes
-    const snowCanvas = document.getElementById("snowCanvas");
-    const snowCtx = snowCanvas.getContext("2d");
-    let flakes = [];
-
-    function resizeSnow() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      snowCanvas.width = window.innerWidth * dpr;
-      snowCanvas.height = window.innerHeight * dpr;
-      snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.min(68, Math.max(26, Math.floor(window.innerWidth / 18)));
-      flakes = Array.from({ length: count }, (_, i) => {
-        const isGoldMote = i % 4 === 0;
-        return {
-          x: Math.random() * window.innerWidth,
-          y: Math.random() * window.innerHeight,
-          r: isGoldMote ? 1 + Math.random() * 1.4 : 1.4 + Math.random() * 2.4,
-          vx: (Math.random() - 0.5) * 0.45,
-          vy: isGoldMote ? -0.14 - Math.random() * 0.16 : 0.35 + Math.random() * 0.65,
-          phase: Math.random() * Math.PI * 2,
-          isGoldMote
-        };
-      });
-    }
-
-    function drawSnow() {
-      snowCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      for (const f of flakes) {
-        f.phase += 0.015;
-        f.x += f.vx + Math.sin(f.phase) * (f.isGoldMote ? 0.15 : 0.35);
-        f.y += f.vy;
-
-        if (f.y > window.innerHeight + 12) f.y = -12;
-        if (f.y < -12) f.y = window.innerHeight * 0.78;
-        if (f.x < -12) f.x = window.innerWidth + 12;
-        if (f.x > window.innerWidth + 12) f.x = -12;
-
-        snowCtx.beginPath();
-        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        snowCtx.fillStyle = f.isGoldMote
-          ? "rgba(242, 206, 134, 0.42)"
-          : "rgba(252, 248, 240, 0.72)";
-        snowCtx.fill();
-      }
-      requestAnimationFrame(drawSnow);
-    }
-
-    buildHallway();
-    resizeSnow();
-    updateActiveFrame();
-    drawSnow();
     window.addEventListener("resize", () => {
-      resizeSnow();
-      updateActiveFrame();
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
     });
+
+    // Animation Loop
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      const dist = targetX - currentX;
+      const isMoving = Math.abs(dist) > 0.04;
+      if (isMoving) {
+        currentX += dist * Math.min(1, dt * 2.4);
+      } else {
+        currentX = targetX;
+        if (isTouring) {
+          tourPauseTimer += dt;
+          if (tourPauseTimer > 2.8) {
+            tourPauseTimer = 0;
+            if (activeIndex < TOTAL_FRAMES - 1) goToFrame(activeIndex + 1);
+            else {
+              isTouring = false;
+              walkBtn.textContent = "Walk Together ▶";
+              walkBtn.classList.remove("active");
+            }
+          }
+        }
+      }
+
+      // Position couple & third-person camera behind them looking at the frame
+      couple.position.x = currentX;
+      if (isMoving) {
+        walkTime += dt * 7.5;
+        const swing = Math.sin(walkTime) * 0.36;
+        him.userData.legL.rotation.x = swing;
+        him.userData.legR.rotation.x = -swing;
+        her.userData.legL.rotation.x = -swing;
+        her.userData.legR.rotation.x = swing;
+        couple.position.y = Math.abs(Math.sin(walkTime)) * 0.05;
+        couple.rotation.y = dist > 0 ? -0.42 : 0.42;
+      } else {
+        him.userData.legL.rotation.x *= 0.85;
+        him.userData.legR.rotation.x *= 0.85;
+        her.userData.legL.rotation.x *= 0.85;
+        her.userData.legR.rotation.x *= 0.85;
+        couple.position.y *= 0.85;
+        couple.rotation.y *= 0.9; // Turn gently to admire the frame
+      }
+
+      camera.position.set(currentX, 3.65, 8.6);
+      camera.lookAt(currentX, 3.7, -3.0);
+
+      // Twinkle fairy lights
+      for (const b of bulbMeshes) {
+        const s = 0.8 + 0.35 * Math.sin(elapsed * 2.5 + b.phase);
+        b.mesh.scale.setScalar(s);
+      }
+
+      // Snowfall
+      const posArr = snowGeo.attributes.position.array;
+      for (let i = 0; i < SNOW_COUNT; i++) {
+        posArr[i * 3 + 1] -= snowVel[i];
+        posArr[i * 3] += Math.sin(elapsed + i) * 0.004;
+        if (posArr[i * 3 + 1] < 0) posArr[i * 3 + 1] = 10.8;
+      }
+      snowGeo.attributes.position.needsUpdate = true;
+
+      renderer.render(scene, camera);
+    }
+
+    updateHUD();
+    animate();
   </script>
 </body>
 </html>
