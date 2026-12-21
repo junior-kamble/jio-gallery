@@ -876,6 +876,14 @@
       gallerySession.idleTimer = setTimeout(() => flushSessionSummary("Idle timeout"), 5 * 60 * 1000);
     }
 
+    function hasMeaningfulSession() {
+      return (
+        gallerySession.startedWalk ||
+        gallerySession.openedFrames.size > 0 ||
+        gallerySession.failedAttempts.length > 0
+      );
+    }
+
     function buildSummaryText(exitReason) {
       const failedText = gallerySession.failedAttempts.length > 0
         ? gallerySession.failedAttempts.join(", ")
@@ -901,8 +909,9 @@
       ].join("\n");
     }
 
-    function flushSessionSummary(exitReason = "Session update") {
+    function flushSessionSummary(exitReason = "Session update", { force = false } = {}) {
       if (!gallerySession.hasNewActivity || gallerySession.summarySent) return;
+      if (!force && !hasMeaningfulSession()) return;
 
       gallerySession.hasNewActivity = false;
       gallerySession.summarySent = true;
@@ -1194,7 +1203,7 @@
         gallerySession.completedWalk = true;
         gallerySession.maxFrameReached = TOTAL_FRAMES;
         markActivity();
-        flushSessionSummary("Completed gallery walk");
+        flushSessionSummary("Completed gallery walk", { force: true });
         stopAutoWalk(true);
         return;
       }
@@ -1348,7 +1357,9 @@
 
     window.addEventListener("pagehide", () => flushSessionSummary("Tab closed / left page"));
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden") flushSessionSummary("Tab hidden / switched app");
+      if (document.visibilityState === "hidden" && gallerySession.startedWalk) {
+        flushSessionSummary("Tab hidden / switched app");
+      }
     });
 
     // Snow, Ridge Pine Trees (Above Rope & Behind Walkers), Stars & Delicate Glyphs
