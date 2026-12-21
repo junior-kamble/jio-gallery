@@ -173,7 +173,7 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 104px;
+      height: 92px;
       z-index: 8;
       pointer-events: none;
       overflow: hidden;
@@ -203,26 +203,26 @@
       50% { transform: rotate(9deg); }
     }
 
-    /* Greeting Banner Above Images (Continuous Left-Right Pendulum Swing) */
+    /* Greeting Banner Above Images (Adjusted so it stays clear of frames) */
     .christmas-greeting {
       position: fixed;
-      top: max(68px, calc(env(safe-area-inset-top) + 52px));
+      top: max(54px, calc(env(safe-area-inset-top) + 46px));
       left: 50%;
       z-index: 16;
       pointer-events: none;
       text-align: center;
-      padding: 6px 20px;
+      padding: 5px 18px;
       border-radius: 999px;
       border: 1px solid rgba(224, 186, 109, 0.34);
-      background: rgba(18, 12, 9, 0.56);
+      background: rgba(18, 12, 9, 0.72);
       backdrop-filter: blur(8px);
-      font-size: clamp(16px, 3.2vw, 26px);
+      font-size: clamp(14px, 2.6vw, 22px);
       font-style: italic;
       letter-spacing: 0.05em;
       color: #fff4dc;
       text-shadow: 0 0 20px rgba(224, 186, 109, 0.45);
-      transform-origin: 50% -38px;
-      animation: bannerSwing 4.6s ease-in-out infinite, greetingGlow 3.6s ease-in-out infinite;
+      transform-origin: 50% -26px;
+      animation: bannerSwing 5s ease-in-out infinite, greetingGlow 3.6s ease-in-out infinite;
       white-space: nowrap;
     }
     .christmas-greeting span {
@@ -230,8 +230,8 @@
       font-style: normal;
     }
     @keyframes bannerSwing {
-      0%, 100% { transform: translateX(calc(-50% - 8px)) rotate(-3.5deg); }
-      50% { transform: translateX(calc(-50% + 8px)) rotate(3.5deg); }
+      0%, 100% { transform: translateX(calc(-50% - 5px)) rotate(-2deg); }
+      50% { transform: translateX(calc(-50% + 5px)) rotate(2deg); }
     }
     @keyframes greetingGlow {
       0%, 100% { box-shadow: 0 0 14px rgba(224, 186, 109, 0.14); }
@@ -278,7 +278,7 @@
       height: 100%;
       display: flex;
       align-items: center;
-      padding: 0 38vw;
+      padding: 64px 38vw 20px;
       gap: clamp(64px, 9.5vw, 138px);
       width: max-content;
     }
@@ -289,13 +289,13 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      transform: translateY(-5vh);
+      transform: translateY(-2.5vh);
       animation: frameFloat 5.2s ease-in-out infinite;
     }
     .frame-station:nth-child(even) { animation-delay: -2.6s; }
     @keyframes frameFloat {
-      0%, 100% { transform: translateY(-5vh); }
-      50% { transform: translateY(-6.4vh); }
+      0%, 100% { transform: translateY(-2.5vh); }
+      50% { transform: translateY(-3.8vh); }
     }
 
     .spotlight {
@@ -330,7 +330,7 @@
 
     .frame-mat {
       position: relative;
-      width: clamp(190px, 34vw, 290px);
+      width: clamp(180px, 31vw, 265px);
       aspect-ratio: 4 / 5;
       overflow: hidden;
       background: #19130e;
@@ -882,7 +882,7 @@
       for (let i = 0; i < TOTAL_FRAMES; i++) {
         const stationNum = i + 1;
         const photoNum = photoOrder[i];
-        const meta = CAPTIONS[photoNum - 1] || { title: `Memory ${photoNum}`, date: "" };
+        const meta = CAPTIONS[photoNum - 1] || { title: `smile ${String(photoNum).padStart(2, "0")}`, date: "" };
 
         const station = document.createElement("article");
         station.className = "frame-station";
@@ -1002,7 +1002,7 @@
       stopAutoWalk();
       activeIndex = Math.max(0, Math.min(TOTAL_FRAMES - 1, index));
       const photoNum = photoOrder[activeIndex];
-      const meta = CAPTIONS[photoNum - 1] || { title: `Memory ${photoNum}`, date: "" };
+      const meta = CAPTIONS[photoNum - 1] || { title: `smile ${String(photoNum).padStart(2, "0")}`, date: "" };
       const stationImg = stations[activeIndex]?.querySelector("img");
       if (stationImg && stationImg.complete && stationImg.naturalWidth > 0) {
         lightboxImg.onerror = null;
