@@ -595,7 +595,7 @@
       color: var(--ivory);
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 13px;
-      padding: 11px 16px;
+      padding: 11px 18px;
       border-radius: 999px;
       cursor: pointer;
       transition: border-color 0.2s ease, background 0.2s ease;
@@ -768,9 +768,7 @@
     </div>
 
     <div class="hud-bottom">
-      <button class="ctrl-btn" id="prevBtn" type="button" aria-label="Previous frame">←</button>
-      <button class="ctrl-btn" id="walkBtn" type="button">Walk Together ▶</button>
-      <button class="ctrl-btn" id="nextBtn" type="button" aria-label="Next frame">→</button>
+      <button class="ctrl-btn" id="walkBtn" type="button">Walk Together ▶ (1.4x)</button>
     </div>
   </main>
 
@@ -794,6 +792,7 @@
 
   <script>
     const TOTAL_FRAMES = 60;
+    const WALK_SPEED_MULTIPLIER = 1.4;
 
     const CAPTIONS = Array.from({ length: TOTAL_FRAMES }, (_, i) => ({
       title: `smile ${String(i + 1).padStart(2, "0")}`,
@@ -828,8 +827,6 @@
     const audioToggleBtn = document.getElementById("audioToggleBtn");
     const muteToggleBtn = document.getElementById("muteToggleBtn");
 
-    const prevBtn = document.getElementById("prevBtn");
-    const nextBtn = document.getElementById("nextBtn");
     const walkBtn = document.getElementById("walkBtn");
 
     const lightbox = document.getElementById("lightbox");
@@ -1013,14 +1010,14 @@
         return;
       }
 
-      let stepPx = 1.15;
+      let stepPx = 1.15 * WALK_SPEED_MULTIPLIER;
       const remainingScroll = maxScroll - scrollEl.scrollLeft;
       const duration = bgAudio.duration;
 
       if (Number.isFinite(duration) && duration > 0 && !bgAudio.paused && !bgAudio.muted) {
         const remainingTime = Math.max(0.5, duration - bgAudio.currentTime);
-        const targetPxPerFrame = remainingScroll / (remainingTime * 60);
-        stepPx = Math.max(0.45, Math.min(3.5, targetPxPerFrame));
+        const targetPxPerFrame = (remainingScroll / (remainingTime * 60)) * WALK_SPEED_MULTIPLIER;
+        stepPx = Math.max(0.45 * WALK_SPEED_MULTIPLIER, Math.min(4.2, targetPxPerFrame));
       }
 
       scrollEl.scrollLeft += stepPx;
@@ -1030,7 +1027,7 @@
     function startAutoWalk() {
       if (isAutoWalking) return;
       isAutoWalking = true;
-      walkBtn.textContent = "Pause Walk ❚❚";
+      walkBtn.textContent = `Pause Walk ❚❚ (${WALK_SPEED_MULTIPLIER}x)`;
       walkBtn.classList.add("active");
       setWalkingVisual(true);
       walkRafId = requestAnimationFrame(stepAutoWalk);
@@ -1038,7 +1035,7 @@
 
     function stopAutoWalk() {
       isAutoWalking = false;
-      walkBtn.textContent = "Walk Together ▶";
+      walkBtn.textContent = `Walk Together ▶ (${WALK_SPEED_MULTIPLIER}x)`;
       walkBtn.classList.remove("active");
       setWalkingVisual(false);
       if (walkRafId) cancelAnimationFrame(walkRafId);
@@ -1112,8 +1109,6 @@
       muteToggleBtn.textContent = bgAudio.muted ? "Unmute" : "Mute";
     });
 
-    prevBtn.addEventListener("click", () => { stopAutoWalk(); scrollToFrame(activeIndex - 1); });
-    nextBtn.addEventListener("click", () => { stopAutoWalk(); scrollToFrame(activeIndex + 1); });
     walkBtn.addEventListener("click", () => (isAutoWalking ? stopAutoWalk() : startAutoWalk()));
 
     scrollEl.addEventListener("scroll", () => {
