@@ -474,10 +474,10 @@
   <!-- Gate -->
   <section id="gate" aria-label="JioMuseum Entrance">
     <div class="gate-card">
-      <div class="gate-eyebrow">Christmas Edition · 30 Frames</div>
+      <div class="gate-eyebrow">Christmas Edition · 50 Frames</div>
       <h1 class="gate-title">JioMuseum</h1>
       <p class="gate-copy">
-        A warm winter gallery made for you—walk through thirty memories under soft snow and candlelit gold.
+        A warm winter gallery made for you—walk through fifty memories under soft snow and candlelit gold.
       </p>
       <button id="enterBtn" type="button">Enter the Museum</button>
     </div>
@@ -513,7 +513,7 @@
     <canvas id="snowCanvas"></canvas>
 
     <div class="hud-top">
-      <div class="hud-pill" id="counterPill">Frame 01 / 30</div>
+      <div class="hud-pill" id="counterPill">Frame 01 / 50</div>
       <div class="hud-audio">
         <button class="ctrl-btn" id="audioToggleBtn" type="button">Pause</button>
         <button class="ctrl-btn" id="muteToggleBtn" type="button">Mute</button>
@@ -570,13 +570,27 @@
   <audio id="bgAudio" src="audio/song.mp3" preload="metadata" loop></audio>
 
   <script>
-    const TOTAL_FRAMES = 30;
+    const TOTAL_FRAMES = 50;
+    const SHUFFLE_PHOTOS = true;
 
     // Edit captions and dates below before deploying.
     const CAPTIONS = Array.from({ length: TOTAL_FRAMES }, (_, i) => ({
       title: `Winter Memory ${String(i + 1).padStart(2, "0")}`,
       date: "December 2026"
     }));
+
+    function shuffleArray(list) {
+      const arr = list.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    const photoOrder = SHUFFLE_PHOTOS
+      ? shuffleArray(Array.from({ length: TOTAL_FRAMES }, (_, i) => i + 1))
+      : Array.from({ length: TOTAL_FRAMES }, (_, i) => i + 1);
 
     const hallway = document.getElementById("hallway");
     const scrollEl = document.getElementById("galleryScroll");
@@ -610,9 +624,8 @@
     const resolvedSrcByFrame = new Map();
 
     function getRandomFallbackNum(excludeNum) {
-      const pool = Array.from({ length: TOTAL_FRAMES }, (_, i) => i + 1)
-        .filter((n) => n !== excludeNum && ![1, 2, 30].includes(n));
-      return pool[Math.floor(Math.random() * pool.length)] || 4;
+      const pool = photoOrder.filter((n) => n !== excludeNum);
+      return pool[Math.floor(Math.random() * pool.length)] || 1;
     }
 
     function setImageWithFallback(imgEl, num, onResolved) {
@@ -653,8 +666,9 @@
     function buildHallway() {
       const frag = document.createDocumentFragment();
       for (let i = 0; i < TOTAL_FRAMES; i++) {
-        const num = i + 1;
-        const meta = CAPTIONS[i] || { title: `Frame ${num}`, date: "" };
+        const stationNum = i + 1;
+        const photoNum = photoOrder[i];
+        const meta = CAPTIONS[photoNum - 1] || { title: `Memory ${photoNum}`, date: "" };
 
         const station = document.createElement("article");
         station.className = "frame-station";
@@ -679,14 +693,14 @@
         img.alt = meta.title;
         img.loading = "eager";
         img.decoding = "async";
-        setImageWithFallback(img, num);
+        setImageWithFallback(img, photoNum);
 
         mat.appendChild(img);
         btn.appendChild(mat);
 
         const plaque = document.createElement("div");
         plaque.className = "plaque";
-        plaque.textContent = `${String(num).padStart(2, "0")} · ${meta.title}`;
+        plaque.textContent = `${String(stationNum).padStart(2, "0")} · ${meta.title}`;
 
         btn.addEventListener("click", () => openLightbox(i));
         station.append(spot, wreath, btn, plaque);
@@ -770,14 +784,14 @@
     function openLightbox(index) {
       stopAutoWalk();
       activeIndex = Math.max(0, Math.min(TOTAL_FRAMES - 1, index));
-      const num = activeIndex + 1;
-      const meta = CAPTIONS[activeIndex] || { title: `Frame ${num}`, date: "" };
+      const photoNum = photoOrder[activeIndex];
+      const meta = CAPTIONS[photoNum - 1] || { title: `Memory ${photoNum}`, date: "" };
       const stationImg = stations[activeIndex]?.querySelector("img");
       if (stationImg && stationImg.complete && stationImg.naturalWidth > 0) {
         lightboxImg.onerror = null;
         lightboxImg.src = stationImg.currentSrc || stationImg.src;
       } else {
-        setImageWithFallback(lightboxImg, num);
+        setImageWithFallback(lightboxImg, photoNum);
       }
       lightboxImg.alt = meta.title;
       lightboxCaption.textContent = meta.title;
