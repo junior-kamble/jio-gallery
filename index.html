@@ -132,7 +132,7 @@
       25% { transform: translateX(-7px); }
       75% { transform: translateX(7px); }
     }
-    .gate-error { min-height: 18px; font-family: system-ui, -apple-system, sans-serif; font-size: 12px; color: #ff99ae; }
+    .gate-error { min-height: 18px; font-family: system-ui, -apple-system, sans-serif; font-size: 12px; line-height: 1.2; color: #ff99ae; }
     #enterBtn {
       appearance: none;
       border: 1px solid rgba(240, 210, 140, 0.65);
@@ -612,6 +612,50 @@
       box-shadow: 0 0 24px rgba(168, 220, 255, 0.26);
     }
     #walkBtn { position: relative; padding: 13px 26px; font-size: 14px; letter-spacing: 0.06em; }
+
+    /* Mobile spacing fixes for gate error & bottom bar */
+    @media (max-width: 480px) {
+      #gate { padding: 16px; }
+      .gate-card {
+        padding: 28px 20px 26px;
+        border-radius: 22px;
+      }
+      .gate-ribbon {
+        font-size: 10px;
+        letter-spacing: 0.16em;
+        padding: 4px 12px;
+        margin-bottom: 12px;
+      }
+      .gate-title {
+        font-size: 32px;
+        margin-bottom: 18px;
+      }
+      .gate-input {
+        max-width: 230px;
+        padding: 11px 14px;
+        font-size: 15px;
+      }
+      .gate-error {
+        min-height: 16px;
+        font-size: 11.5px;
+        line-height: 1.2;
+      }
+      #enterBtn {
+        padding: 12px 24px;
+        font-size: 12px;
+        letter-spacing: 0.14em;
+      }
+      #restartCornerBtn {
+        left: 10px;
+        padding: 9px 12px;
+        font-size: 11.5px;
+      }
+      #walkBtn {
+        margin-left: 84px;
+        padding: 11px 18px;
+        font-size: 12.5px;
+      }
+    }
 
     /* Soft Inline Finale Note Next to Last Frame (Staggered Reveal) */
     .finale-inline {
@@ -1104,7 +1148,7 @@
       finaleEl = document.createElement("div");
       finaleEl.className = "finale-inline";
       finaleEl.innerHTML = `
-        <div class="finale-inline-heart" aria-hidden="true"></div>
+        <div class="finale-inline-heart" aria-hidden="true">❤️</div>
         <div class="finale-salutation">Dear Georgette</div>
         <div class="finale-inline-text">Always keep smiling ❤️</div>
         <div class="finale-subnote">(if not, I'll ensure you do so)</div>
