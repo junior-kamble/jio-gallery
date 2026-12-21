@@ -160,9 +160,9 @@
       inset: 0;
       will-change: transform;
       background:
-        radial-gradient(ellipse 75% 42% at 50% 20%, rgba(168, 220, 255, 0.16), transparent 72%),
-        radial-gradient(ellipse 40% 35% at 15% 65%, rgba(184, 46, 77, 0.14), transparent 70%),
-        radial-gradient(ellipse 40% 35% at 85% 65%, rgba(25, 71, 58, 0.2), transparent 70%),
+        radial-gradient(ellipse 75% 42% at 50% 20%, rgba(168, 220, 255, 0.18), transparent 72%),
+        radial-gradient(ellipse 40% 35% at 15% 65%, rgba(184, 46, 77, 0.16), transparent 70%),
+        radial-gradient(ellipse 40% 35% at 85% 65%, rgba(25, 71, 58, 0.24), transparent 70%),
         linear-gradient(180deg, #060b16 0%, #0d1a30 58%, #050912 100%);
       animation: candlePulse 6s ease-in-out infinite;
     }
@@ -171,13 +171,13 @@
       50% { filter: brightness(1.08); }
     }
 
-    /* Hanging Garland, Fairy Lights & Ornaments */
+    /* Hanging Garland, Fairy Lights, Icicles & Ornaments */
     .garland-wrap {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      height: 112px;
+      height: 124px;
       z-index: 8;
       pointer-events: none;
       overflow: hidden;
@@ -199,6 +199,14 @@
     @keyframes ornamentSway {
       0%, 100% { transform: rotate(-10deg); }
       50% { transform: rotate(10deg); }
+    }
+    .icicle {
+      animation: icicleShimmer 3.8s ease-in-out infinite;
+    }
+    .icicle:nth-child(odd) { animation-delay: -1.7s; }
+    @keyframes icicleShimmer {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.92; }
     }
 
     /* Greeting Banner */
@@ -522,31 +530,6 @@
     @keyframes strideB { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
     @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 
-    /* Top HUD */
-    .hud-top {
-      position: fixed;
-      top: max(14px, env(safe-area-inset-top));
-      left: 16px;
-      right: 16px;
-      z-index: 20;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      pointer-events: none;
-    }
-    .hud-pill {
-      pointer-events: auto;
-      padding: 9px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--ice-soft);
-      background: var(--glass);
-      backdrop-filter: blur(10px);
-      color: var(--ivory);
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 12px;
-      letter-spacing: 0.08em;
-    }
-
     /* Bottom HUD: Start Again on left-down corner + Walk Together centered */
     .hud-bottom {
       position: fixed;
@@ -592,21 +575,23 @@
       letter-spacing: 0.06em;
     }
 
-    /* Soft Inline Finale Text Next to Last Frame (No Modal Popup) */
+    /* Soft Inline Finale Note Next to Last Frame (Staggered Reveal) */
     .finale-inline {
       flex: 0 0 auto;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      min-width: 240px;
-      padding: 24px 28px;
-      border-radius: 24px;
-      border: 1px solid rgba(240, 210, 140, 0.28);
-      background: radial-gradient(circle at 50% 35%, rgba(168, 220, 255, 0.12), rgba(10, 18, 34, 0.55));
+      gap: 8px;
+      min-width: 280px;
+      max-width: 340px;
+      padding: 28px 30px;
+      border-radius: 26px;
+      border: 1px solid rgba(240, 210, 140, 0.32);
+      background: radial-gradient(circle at 50% 30%, rgba(168, 220, 255, 0.14), rgba(10, 18, 34, 0.62));
+      text-align: center;
       opacity: 0;
-      transform: translateY(14px) scale(0.96);
+      transform: translateY(16px) scale(0.96);
       transition: opacity 1.1s ease, transform 1.1s ease;
       pointer-events: none;
     }
@@ -623,12 +608,41 @@
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.14); }
     }
+    .finale-salutation {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.9s ease 0.2s, transform 0.9s ease 0.2s;
+    }
     .finale-inline-text {
-      font-size: clamp(20px, 3vw, 28px);
+      font-size: clamp(22px, 3.2vw, 30px);
       font-style: italic;
       color: var(--ivory);
       text-shadow: 0 0 22px rgba(240, 210, 140, 0.45);
       letter-spacing: 0.04em;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 1s ease 0.55s, transform 1s ease 0.55s;
+    }
+    .finale-subnote {
+      margin-top: 4px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12.5px;
+      font-style: italic;
+      color: var(--muted);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 1.4s ease 1.35s, transform 1.4s ease 1.35s;
+    }
+    .finale-inline.revealed .finale-salutation,
+    .finale-inline.revealed .finale-inline-text,
+    .finale-inline.revealed .finale-subnote {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     /* Lightbox */
@@ -712,11 +726,20 @@
   <main id="stage" class="locked-intro walk-locked">
     <div class="parallax-back" id="parallaxBack"></div>
 
-    <!-- Richer Hanging Garland, Fairy Lights & Ornaments -->
+    <!-- Richer Hanging Garland, Icicles, Fairy Lights & Ornaments -->
     <div class="garland-wrap" aria-hidden="true">
-      <svg class="garland-svg" viewBox="0 0 1200 116" preserveAspectRatio="none">
+      <svg class="garland-svg" viewBox="0 0 1200 124" preserveAspectRatio="none">
         <path d="M0 10 Q150 48 300 10 T600 10 T900 10 T1200 10" fill="none" stroke="#18473a" stroke-width="8" />
         <path d="M0 12 Q150 50 300 12 T600 12 T900 12 T1200 12" fill="none" stroke="#b9deff" stroke-width="1.5" stroke-dasharray="6 8" />
+
+        <!-- Subtle Winter Icicles -->
+        <polygon class="icicle" points="50,14 54,48 58,14" fill="rgba(168,220,255,0.45)" />
+        <polygon class="icicle" points="195,18 198,42 201,18" fill="rgba(246,249,255,0.42)" />
+        <polygon class="icicle" points="335,14 339,52 343,14" fill="rgba(168,220,255,0.45)" />
+        <polygon class="icicle" points="560,16 564,46 568,16" fill="rgba(246,249,255,0.42)" />
+        <polygon class="icicle" points="705,16 709,50 713,16" fill="rgba(168,220,255,0.45)" />
+        <polygon class="icicle" points="865,14 869,44 873,14" fill="rgba(246,249,255,0.42)" />
+        <polygon class="icicle" points="1010,18 1014,49 1018,18" fill="rgba(168,220,255,0.45)" />
 
         <g class="ornament"><line x1="90" y1="24" x2="90" y2="56" stroke="#c9dfff" stroke-width="1.2" /><circle cx="90" cy="64" r="8" fill="#f0d28c" /></g>
         <g class="ornament"><line x1="150" y1="39" x2="150" y2="74" stroke="#c9dfff" stroke-width="1.4" /><circle cx="150" cy="84" r="10" fill="#b82e4d" stroke="#f0d28c" stroke-width="1.5" /></g>
@@ -749,15 +772,11 @@
 
     <div class="wainscot"></div>
 
-    <!-- Snow, Twinkling Stars, Trees & Delicate Christmas Glyphs (Tap/Click to Burst) -->
+    <!-- Snow, Twinkling Stars, Trees, Snowflakes & Delicate Christmas Glyphs -->
     <canvas id="snowCanvas" aria-label="Interactive Christmas snow and decorations"></canvas>
 
     <!-- ONLY Heart Emojis Below the Velvet Rope Line -->
     <div id="heartsLayer" aria-hidden="true"></div>
-
-    <div class="hud-top">
-      <div class="hud-pill" id="counterPill">Frame 01 / 60</div>
-    </div>
 
     <div class="gallery-scroll" id="galleryScroll" tabindex="0" aria-label="Jio Gallery hallway">
       <div class="hallway" id="hallway"></div>
@@ -825,7 +844,6 @@
     const hallway = document.getElementById("hallway");
     const scrollEl = document.getElementById("galleryScroll");
     const parallaxBack = document.getElementById("parallaxBack");
-    const counterPill = document.getElementById("counterPill");
     const walkersEl = document.getElementById("walkers");
     const heartsLayer = document.getElementById("heartsLayer");
 
@@ -964,12 +982,14 @@
         frag.appendChild(station);
       }
 
-      // Soft inline text next to the last frame (no modal popup)
+      // Soft inline note next to the last frame with staggered subnote reveal
       finaleEl = document.createElement("div");
       finaleEl.className = "finale-inline";
       finaleEl.innerHTML = `
         <div class="finale-inline-heart" aria-hidden="true">❤️</div>
-        <div class="finale-inline-text">always keep smiling</div>
+        <div class="finale-salutation">Dear Georgette</div>
+        <div class="finale-inline-text">Always keep smiling ❤️</div>
+        <div class="finale-subnote">(if not, I'll ensure you do so)</div>
       `;
       frag.appendChild(finaleEl);
 
@@ -1033,7 +1053,6 @@
 
       activeIndex = bestIdx;
       applyFocusStates(activeIndex);
-      counterPill.textContent = `Frame ${String(activeIndex + 1).padStart(2, "0")} / ${TOTAL_FRAMES}`;
 
       if (finaleEl && activeIndex >= TOTAL_FRAMES - 2) {
         finaleEl.classList.add("revealed");
@@ -1114,9 +1133,7 @@
       bgAudio.currentTime = 0;
 
       requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          stage.classList.remove("locked-intro");
-        });
+        requestAnimationFrame(() => { stage.classList.remove("locked-intro"); });
       });
 
       await startAutoWalk();
@@ -1195,7 +1212,7 @@
     lbPrev.addEventListener("click", () => openLightbox((activeIndex - 1 + TOTAL_FRAMES) % TOTAL_FRAMES));
     lbNext.addEventListener("click", () => openLightbox((activeIndex + 1) % TOTAL_FRAMES));
 
-    // Snow, Trees, Stars & Delicate Vector Christmas Glyphs (No boxy emoji squares)
+    // Snow, Pine Trees, Stars, Snowflakes & Delicate Christmas Glyphs
     const snowCanvas = document.getElementById("snowCanvas");
     const snowCtx = snowCanvas.getContext("2d");
     let flakes = [];
@@ -1211,9 +1228,14 @@
       snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const ropeY = h * 0.855;
-      const count = Math.min(115, Math.max(48, Math.floor(w / 12)));
+      const count = Math.min(130, Math.max(56, Math.floor(w / 11)));
       flakes = Array.from({ length: count }, (_, i) => {
-        const kind = i % 16 === 0 ? "bell" : i % 12 === 0 ? "candy" : i % 7 === 0 ? "star" : i % 4 === 0 ? "mote" : "snow";
+        const kind =
+          i % 20 === 0 ? "holly" :
+          i % 15 === 0 ? "bell" :
+          i % 11 === 0 ? "candy" :
+          i % 7 === 0 ? "star" :
+          i % 4 === 0 ? "mote" : "snow";
         return {
           x: Math.random() * w,
           y: Math.random() * ropeY,
@@ -1225,10 +1247,10 @@
         };
       });
 
-      const treeCount = Math.max(6, Math.floor(w / 200));
+      const treeCount = Math.max(7, Math.floor(w / 180));
       bgTrees = Array.from({ length: treeCount }, (_, i) => ({
         x: ((i + 0.5) / treeCount) * w + (Math.random() - 0.5) * 45,
-        scale: 0.72 + Math.random() * 0.45,
+        scale: 0.72 + Math.random() * 0.48,
         phase: Math.random() * Math.PI * 2
       }));
     }
@@ -1238,15 +1260,15 @@
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
       if (y > window.innerHeight * 0.855) return;
-      for (let i = 0; i < 12; i++) {
-        const angle = (Math.PI * 2 * i) / 12;
+      for (let i = 0; i < 14; i++) {
+        const angle = (Math.PI * 2 * i) / 14;
         bursts.push({
           x,
           y,
           vx: Math.cos(angle) * (1.4 + Math.random() * 2.2),
           vy: Math.sin(angle) * (1.4 + Math.random() * 2.2),
           alpha: 1,
-          color: i % 2 === 0 ? "240, 210, 140" : "168, 220, 255"
+          color: i % 3 === 0 ? "184, 46, 77" : i % 2 === 0 ? "240, 210, 140" : "168, 220, 255"
         });
       }
     });
@@ -1258,9 +1280,9 @@
       snowCtx.fillStyle = "rgba(44, 28, 20, 0.72)";
       snowCtx.fillRect(-5, -14, 10, 14);
       const tiers = [
-        { yTop: -82, yBot: -44, halfW: 26 },
-        { yTop: -60, yBot: -26, halfW: 34 },
-        { yTop: -40, yBot: -12, halfW: 42 }
+        { yTop: -86, yBot: -46, halfW: 27 },
+        { yTop: -62, yBot: -28, halfW: 35 },
+        { yTop: -42, yBot: -12, halfW: 44 }
       ];
       for (const t of tiers) {
         snowCtx.beginPath();
@@ -1268,9 +1290,25 @@
         snowCtx.lineTo(-t.halfW, t.yBot);
         snowCtx.lineTo(t.halfW, t.yBot);
         snowCtx.closePath();
-        snowCtx.fillStyle = "rgba(25, 71, 58, 0.42)";
+        snowCtx.fillStyle = "rgba(25, 71, 58, 0.44)";
+        snowCtx.fill();
+
+        // Frosty snow cap on each tier
+        snowCtx.beginPath();
+        snowCtx.moveTo(0, t.yTop);
+        snowCtx.lineTo(-t.halfW * 0.45, t.yTop + 13);
+        snowCtx.lineTo(t.halfW * 0.45, t.yTop + 13);
+        snowCtx.closePath();
+        snowCtx.fillStyle = "rgba(246, 249, 255, 0.24)";
         snowCtx.fill();
       }
+
+      // Tree-top star
+      snowCtx.fillStyle = "rgba(240, 210, 140, 0.85)";
+      snowCtx.beginPath();
+      snowCtx.arc(0, -90, 4, 0, Math.PI * 2);
+      snowCtx.fill();
+
       const glow = 0.45 + 0.45 * (0.5 + 0.5 * Math.sin(phase * 1.8));
       const lights = [
         { x: -10, y: -52, c: `rgba(240, 210, 140, ${glow})` },
@@ -1335,6 +1373,22 @@
       snowCtx.restore();
     }
 
+    function drawHollyGlyph(x, y, phase, alpha) {
+      snowCtx.save();
+      snowCtx.translate(x, y);
+      snowCtx.rotate(Math.sin(phase * 1.4) * 0.3);
+      snowCtx.fillStyle = `rgba(38, 122, 92, ${alpha * 0.85})`;
+      snowCtx.beginPath();
+      snowCtx.ellipse(-3.5, 0, 4.5, 2.2, -0.45, 0, Math.PI * 2);
+      snowCtx.ellipse(3.5, 0, 4.5, 2.2, 0.45, 0, Math.PI * 2);
+      snowCtx.fill();
+      snowCtx.fillStyle = `rgba(214, 62, 92, ${alpha})`;
+      snowCtx.beginPath();
+      snowCtx.arc(0, 0.5, 2, 0, Math.PI * 2);
+      snowCtx.fill();
+      snowCtx.restore();
+    }
+
     function drawSnow() {
       const w = window.innerWidth;
       const h = window.innerHeight;
@@ -1365,6 +1419,8 @@
           drawBellGlyph(f.x, f.y, f.phase, alpha);
         } else if (f.kind === "candy") {
           drawCandyGlyph(f.x, f.y, f.phase, alpha);
+        } else if (f.kind === "holly") {
+          drawHollyGlyph(f.x, f.y, f.phase, alpha);
         } else {
           snowCtx.beginPath();
           snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
