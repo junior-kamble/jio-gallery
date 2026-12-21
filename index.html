@@ -199,16 +199,15 @@
     }
     .ornament:nth-of-type(even) { animation-delay: -2.1s; }
     @keyframes ornamentSway {
-      0%, 100% { transform: rotate(-5deg); }
-      50% { transform: rotate(5deg); }
+      0%, 100% { transform: rotate(-9deg); }
+      50% { transform: rotate(9deg); }
     }
 
-    /* Greeting Banner Above Images */
+    /* Greeting Banner Above Images (Continuous Left-Right Pendulum Swing) */
     .christmas-greeting {
       position: fixed;
       top: max(68px, calc(env(safe-area-inset-top) + 52px));
       left: 50%;
-      transform: translateX(-50%);
       z-index: 16;
       pointer-events: none;
       text-align: center;
@@ -222,12 +221,17 @@
       letter-spacing: 0.05em;
       color: #fff4dc;
       text-shadow: 0 0 20px rgba(224, 186, 109, 0.45);
-      animation: greetingGlow 3.6s ease-in-out infinite;
+      transform-origin: 50% -38px;
+      animation: bannerSwing 4.6s ease-in-out infinite, greetingGlow 3.6s ease-in-out infinite;
       white-space: nowrap;
     }
     .christmas-greeting span {
       color: var(--gold);
       font-style: normal;
+    }
+    @keyframes bannerSwing {
+      0%, 100% { transform: translateX(calc(-50% - 8px)) rotate(-3.5deg); }
+      50% { transform: translateX(calc(-50% + 8px)) rotate(3.5deg); }
     }
     @keyframes greetingGlow {
       0%, 100% { box-shadow: 0 0 14px rgba(224, 186, 109, 0.14); }
@@ -324,7 +328,38 @@
       box-shadow: 0 2px 10px rgba(224, 186, 109, 0.35);
     }
 
+    .frame-mat {
+      position: relative;
+      width: clamp(190px, 34vw, 290px);
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      background: #19130e;
+    }
+    .frame-mat img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: blur(var(--img-blur, 0px)) saturate(var(--img-sat, 1));
+      transition: transform 0.45s ease, filter var(--blur-speed, 0.25s) ease-out;
+    }
+    .frame-mat::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(16, 12, 9, 0.08), rgba(9, 7, 6, 0.72)),
+        rgba(248, 242, 230, var(--frost-alpha, 0));
+      transition: background var(--blur-speed, 0.25s) ease-out;
+    }
+
     .frame-btn {
+      --img-blur: 0px;
+      --img-sat: 1;
+      --frost-alpha: 0;
+      --frame-scale: 1;
+      --blur-speed: 0.25s;
       position: relative;
       z-index: 2;
       appearance: none;
@@ -335,34 +370,34 @@
       padding: 10px;
       cursor: pointer;
       transform-style: preserve-3d;
-      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1);
-      filter: blur(0px) brightness(1);
-      opacity: 1;
+      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--frame-scale, 1));
       box-shadow:
         0 18px 42px rgba(0, 0, 0, 0.78),
         0 0 38px rgba(224, 186, 109, 0.16);
-      transition:
-        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.28s ease,
-        filter 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.45s ease;
+      transition: transform 0.28s ease-out, box-shadow 0.28s ease;
     }
     .frame-station.is-near .frame-btn {
-      filter: blur(1.6px) brightness(0.86);
-      opacity: 0.9;
-      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(0.98);
+      --img-blur: 11px;
+      --img-sat: 0.72;
+      --frost-alpha: 0.14;
+      --frame-scale: 0.96;
     }
-    .frame-station.is-blurred .frame-btn {
-      filter: blur(4px) brightness(0.66);
-      opacity: 0.72;
-      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(0.95);
-    }
+    .frame-station.is-blurred .frame-btn,
     .frame-station.is-far .frame-btn {
-      filter: none;
-      brightness: 0.62;
-      opacity: 0.68;
-      transform: perspective(900px) scale(0.94);
+      --img-blur: 20px;
+      --img-sat: 0.55;
+      --frost-alpha: 0.24;
+      --frame-scale: 0.92;
     }
+
+    /* Instant focus on initial entry/paint, smooth transitions afterward */
+    #stage.locked-intro .frame-btn,
+    #stage.locked-intro .frame-mat img,
+    #stage.locked-intro .frame-mat::after {
+      --blur-speed: 0s;
+      transition: none !important;
+    }
+
     .frame-btn::after {
       content: "";
       position: absolute;
@@ -388,19 +423,6 @@
         0 0 56px rgba(224, 186, 109, 0.34);
     }
 
-    .frame-mat {
-      width: clamp(190px, 34vw, 290px);
-      aspect-ratio: 4 / 5;
-      overflow: hidden;
-      background: #19130e;
-    }
-    .frame-mat img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.45s ease;
-    }
     .frame-btn:hover .frame-mat img {
       transform: scale(1.05);
     }
@@ -640,7 +662,7 @@
   </section>
 
   <!-- Stage -->
-  <main id="stage">
+  <main id="stage" class="locked-intro">
     <div class="parallax-back" id="parallaxBack"></div>
 
     <!-- Festive Garland, Fairy Lights & Hanging Ornaments -->
@@ -756,6 +778,7 @@
     const restShuffled = shuffleArray(Array.from({ length: TOTAL_FRAMES - 1 }, (_, i) => i + 2));
     const photoOrder = [1, ...restShuffled];
 
+    const stage = document.getElementById("stage");
     const hallway = document.getElementById("hallway");
     const scrollEl = document.getElementById("galleryScroll");
     const parallaxBack = document.getElementById("parallaxBack");
@@ -883,7 +906,7 @@
         const img = document.createElement("img");
         img.alt = meta.title;
         img.loading = "eager";
-        img.decoding = "async";
+        img.decoding = "sync";
         setImageWithFallback(img, photoNum);
 
         mat.appendChild(img);
@@ -937,13 +960,13 @@
       parallaxBack.style.transform = `translate3d(${-progress * 90}px, 0, 0)`;
     }
 
-    function scrollToFrame(index) {
+    function scrollToFrame(index, instant = false) {
       const clamped = Math.max(0, Math.min(TOTAL_FRAMES - 1, index));
       const el = stations[clamped];
       if (!el) return;
       const target = el.offsetLeft + el.offsetWidth / 2 - scrollEl.clientWidth / 2;
-      scrollEl.scrollTo({ left: target, behavior: "smooth" });
-      triggerBriefWalk();
+      scrollEl.scrollTo({ left: target, behavior: instant ? "auto" : "smooth" });
+      if (!instant) triggerBriefWalk();
     }
 
     function stepAutoWalk() {
@@ -1009,7 +1032,14 @@
         return;
       }
       gateError.textContent = "";
+      scrollToFrame(0, true);
+      updateActiveFrame();
       gate.classList.add("hidden");
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          stage.classList.remove("locked-intro");
+        });
+      });
       try {
         await bgAudio.play();
         audioToggleBtn.textContent = "Pause";
@@ -1142,6 +1172,7 @@
 
     buildHallway();
     resizeSnow();
+    scrollToFrame(0, true);
     updateActiveFrame();
     drawSnow();
     window.addEventListener("resize", () => {
