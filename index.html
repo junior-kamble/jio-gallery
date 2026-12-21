@@ -1012,7 +1012,18 @@
         stopAutoWalk();
         return;
       }
-      scrollEl.scrollLeft += 1.15;
+
+      let stepPx = 1.15;
+      const remainingScroll = maxScroll - scrollEl.scrollLeft;
+      const duration = bgAudio.duration;
+
+      if (Number.isFinite(duration) && duration > 0 && !bgAudio.paused && !bgAudio.muted) {
+        const remainingTime = Math.max(0.5, duration - bgAudio.currentTime);
+        const targetPxPerFrame = remainingScroll / (remainingTime * 60);
+        stepPx = Math.max(0.45, Math.min(3.5, targetPxPerFrame));
+      }
+
+      scrollEl.scrollLeft += stepPx;
       walkRafId = requestAnimationFrame(stepAutoWalk);
     }
 
