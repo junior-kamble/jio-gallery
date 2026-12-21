@@ -837,12 +837,104 @@
     </div>
   </div>
 
+  <!-- Consolidated Web3Forms Notification Form (1 Email Per Session) -->
+  <form action="https://api.web3forms.com/submit" method="POST" id="sessionNotifyForm" style="display:none;">
+    <input type="hidden" name="access_key" value="c894bad1-2469-43c6-a4a9-91121ee97de3" />
+    <input type="hidden" name="subject" id="sessionSubject" value="Jio Gallery - Session Summary" />
+    <input type="hidden" name="message" id="sessionMessage" value="" />
+  </form>
+
   <audio id="bgAudio" src="audio/song.mp3" preload="metadata" loop></audio>
 
   <script>
     const TOTAL_FRAMES = 60;
     const WALK_SPEED_MULTIPLIER = 1.4;
     const FX_TYPES = ["orbit", "snow", "bell"];
+
+    /* Standalone Web3Forms Session Reporting */
+    const emailTestBypass = false; // Change to true to suppress live emails & log to console
+
+    const gallerySession = {
+      loggedIn: false,
+      loginTime: null,
+      lastVisitedTime: new Date().toLocaleString(),
+      failedAttempts: [],
+      startedWalk: false,
+      completedWalk: false,
+      maxFrameReached: 0,
+      openedFrames: new Set(),
+      restartedCount: 0,
+      hasNewActivity: false,
+      summarySent: false,
+      idleTimer: null
+    };
+
+    function markActivity() {
+      gallerySession.hasNewActivity = true;
+      gallerySession.lastVisitedTime = new Date().toLocaleString();
+      if (gallerySession.idleTimer) clearTimeout(gallerySession.idleTimer);
+      gallerySession.idleTimer = setTimeout(() => flushSessionSummary("Idle timeout"), 5 * 60 * 1000);
+    }
+
+    function buildSummaryText(exitReason) {
+      const failedText = gallerySession.failedAttempts.length > 0
+        ? gallerySession.failedAttempts.join(", ")
+        : "None";
+
+      const openedText = gallerySession.openedFrames.size > 0
+        ? Array.from(gallerySession.openedFrames).sort((a, b) => a - b).join(", ")
+        : "None";
+
+      return [
+        "Jio Gallery Consolidated Activity Report",
+        "----------------------------------------",
+        `Logged In: ${gallerySession.loggedIn ? `Yes (${gallerySession.loginTime})` : "No"}`,
+        `Last Visited Time: ${gallerySession.lastVisitedTime}`,
+        `Failed Gate Attempts: ${failedText}`,
+        `Walk Together Started: ${gallerySession.startedWalk ? "Yes" : "No"}`,
+        `Highest Frame Reached: ${gallerySession.maxFrameReached} / ${TOTAL_FRAMES}`,
+        `Reached Finale Note: ${gallerySession.completedWalk ? "Yes" : "No"}`,
+        `Frames Opened in Lightbox: ${openedText}`,
+        `Start Again Clicked: ${gallerySession.restartedCount}`,
+        `Trigger: ${exitReason}`,
+        `Report Sent At: ${new Date().toLocaleString()}`
+      ].join("\n");
+    }
+
+    function flushSessionSummary(exitReason = "Session update") {
+      if (!gallerySession.hasNewActivity || gallerySession.summarySent) return;
+
+      gallerySession.hasNewActivity = false;
+      gallerySession.summarySent = true;
+      if (gallerySession.idleTimer) {
+        clearTimeout(gallerySession.idleTimer);
+        gallerySession.idleTimer = null;
+      }
+
+      const report = buildSummaryText(exitReason);
+
+      if (emailTestBypass) {
+        console.log("Dev/Test mode active: Consolidated email suppressed.\n\n" + report);
+        return;
+      }
+
+      const subjField = document.getElementById("sessionSubject");
+      const msgField = document.getElementById("sessionMessage");
+      const form = document.getElementById("sessionNotifyForm");
+
+      if (subjField && msgField && form) {
+        subjField.value = gallerySession.loggedIn
+          ? "Jio Gallery - Princess Session Summary"
+          : "Jio Gallery - Entry Gate Activity";
+        msgField.value = report;
+
+        fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          keepalive: true
+        }).catch((err) => console.log(err));
+      }
+    }
 
     function shuffleArray(list) {
       const arr = list.slice();
@@ -1005,7 +1097,7 @@
       finaleEl.innerHTML = `
         <div class="finale-inline-heart" aria-hidden="true">❤️</div>
         <div class="finale-salutation">Dear Georgette</div>
-        <div class="finale-inline-text">Always keep smiling </div>
+        <div class="finale-inline-text">Always keep smiling ❤️</div>
         <div class="finale-subnote">(if not, I'll ensure you do so)</div>
       `;
       frag.appendChild(finaleEl);
@@ -1071,6 +1163,10 @@
       activeIndex = bestIdx;
       applyFocusStates(activeIndex);
 
+      if (hasStartedWalk && activeIndex + 1 > gallerySession.maxFrameReached) {
+        gallerySession.maxFrameReached = activeIndex + 1;
+      }
+
       if (finaleEl && activeIndex >= TOTAL_FRAMES - 2 && !finaleEl.classList.contains("revealed")) {
         finaleEl.classList.add("revealed");
         for (let k = 0; k < 4; k++) setTimeout(spawnHeartBelowRope, k * 180);
@@ -1095,6 +1191,10 @@
       const maxScroll = scrollEl.scrollWidth - scrollEl.clientWidth;
       if (scrollEl.scrollLeft >= maxScroll - 2) {
         if (finaleEl) finaleEl.classList.add("revealed");
+        gallerySession.completedWalk = true;
+        gallerySession.maxFrameReached = TOTAL_FRAMES;
+        markActivity();
+        flushSessionSummary("Completed gallery walk");
         stopAutoWalk(true);
         return;
       }
@@ -1116,6 +1216,9 @@
     async function startAutoWalk() {
       if (isAutoWalking) return;
       hasStartedWalk = true;
+      gallerySession.startedWalk = true;
+      markActivity();
+
       stage.classList.remove("walk-locked");
       updateActiveFrame();
 
@@ -1142,6 +1245,8 @@
       stopAutoWalk(true);
       closeLightboxModal();
       hasStartedWalk = false;
+      gallerySession.restartedCount += 1;
+      markActivity();
 
       photoOrder = [1, ...shuffleArray(Array.from({ length: TOTAL_FRAMES - 1 }, (_, i) => i + 2))];
       stage.classList.add("locked-intro", "walk-locked");
@@ -1161,6 +1266,9 @@
       if (!hasStartedWalk) return;
       stopAutoWalk(false);
       activeIndex = Math.max(0, Math.min(TOTAL_FRAMES - 1, index));
+      gallerySession.openedFrames.add(activeIndex + 1);
+      markActivity();
+
       const photoNum = photoOrder[activeIndex];
       const label = `❤️ ${activeIndex + 1}`;
       const stationImg = stations[activeIndex]?.querySelector("img");
@@ -1181,8 +1289,12 @@
 
     gateForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const answer = princessInput.value.trim().toLowerCase();
+      const rawVal = princessInput.value.trim();
+      const answer = rawVal.toLowerCase();
       if (answer !== "georgia") {
+        gallerySession.failedAttempts.push(rawVal || "(empty)");
+        markActivity();
+
         gateError.textContent = "Try again.";
         princessInput.classList.remove("shake");
         void princessInput.offsetWidth;
@@ -1190,6 +1302,10 @@
         princessInput.focus();
         return;
       }
+      gallerySession.loggedIn = true;
+      gallerySession.loginTime = new Date().toLocaleString();
+      markActivity();
+
       gateError.textContent = "";
       scrollToFrame(0, true);
       updateActiveFrame();
@@ -1229,6 +1345,11 @@
     lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightboxModal(); });
     lbPrev.addEventListener("click", () => openLightbox((activeIndex - 1 + TOTAL_FRAMES) % TOTAL_FRAMES));
     lbNext.addEventListener("click", () => openLightbox((activeIndex + 1) % TOTAL_FRAMES));
+
+    window.addEventListener("pagehide", () => flushSessionSummary("Tab closed / left page"));
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") flushSessionSummary("Tab hidden / switched app");
+    });
 
     // Snow, Ridge Pine Trees (Above Rope & Behind Walkers), Stars & Delicate Glyphs
     const snowCanvas = document.getElementById("snowCanvas");
@@ -1398,7 +1519,6 @@
 
       snowCtx.clearRect(0, 0, w, h);
 
-      // Keep trees on the upper ridge line, clear of the red rope and walkers' heads
       for (const t of bgTrees) {
         t.phase += 0.012;
         drawPineTree(t.x, treeBaseY, t.scale, t.phase);
