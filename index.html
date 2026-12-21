@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>JioMuseum · Winter Edition</title>
+  <title>JioMuseum · Christmas Edition</title>
   <style>
     :root {
       --bg-deep: #090706;
@@ -32,7 +32,7 @@
       user-select: none;
     }
 
-    /* Entrance Gate */
+    /* Entrance Gate & Validation */
     #gate {
       position: fixed;
       inset: 0;
@@ -41,9 +41,10 @@
       place-items: center;
       padding: 24px;
       background:
-        radial-gradient(circle at 50% 28%, rgba(224, 186, 109, 0.18), transparent 55%),
-        radial-gradient(circle at 80% 75%, rgba(125, 25, 38, 0.18), transparent 50%),
-        linear-gradient(180deg, #160f0b 0%, #080605 100%);
+        radial-gradient(circle at 50% 24%, rgba(224, 186, 109, 0.22), transparent 56%),
+        radial-gradient(circle at 82% 76%, rgba(125, 25, 38, 0.26), transparent 52%),
+        radial-gradient(circle at 18% 72%, rgba(27, 59, 43, 0.24), transparent 50%),
+        linear-gradient(180deg, #18100c 0%, #080605 100%);
       transition: opacity 0.7s ease, visibility 0.7s ease;
     }
     #gate.hidden {
@@ -52,39 +53,82 @@
       pointer-events: none;
     }
     .gate-card {
-      max-width: 450px;
+      position: relative;
+      max-width: 440px;
       width: 100%;
       text-align: center;
-      padding: 40px 28px;
+      padding: 40px 28px 34px;
       border: 1px solid var(--gold-soft);
-      background: rgba(19, 14, 11, 0.88);
-      box-shadow: 0 26px 90px rgba(0, 0, 0, 0.8);
+      background: rgba(19, 14, 11, 0.92);
+      box-shadow: 0 26px 90px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(224, 186, 109, 0.12);
     }
-    .gate-eyebrow {
+    .gate-ribbon {
+      display: inline-block;
+      padding: 4px 14px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(224, 186, 109, 0.45);
+      background: linear-gradient(90deg, rgba(125, 25, 38, 0.45), rgba(27, 59, 43, 0.45));
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 11px;
-      letter-spacing: 0.28em;
+      letter-spacing: 0.24em;
       text-transform: uppercase;
       color: var(--gold);
-      margin-bottom: 14px;
     }
     .gate-title {
-      font-size: clamp(30px, 6.5vw, 42px);
+      font-size: clamp(32px, 6.8vw, 44px);
       font-weight: normal;
       letter-spacing: 0.04em;
-      margin-bottom: 12px;
+      margin-bottom: 22px;
     }
-    .gate-copy {
+    .gate-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+    .gate-label {
       font-family: system-ui, -apple-system, sans-serif;
-      font-size: 14px;
-      line-height: 1.65;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
       color: var(--muted);
-      margin-bottom: 28px;
+    }
+    .gate-input {
+      width: 100%;
+      max-width: 280px;
+      padding: 12px 16px;
+      border: 1px solid var(--gold-soft);
+      background: rgba(10, 7, 6, 0.9);
+      color: var(--ivory);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .gate-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(224, 186, 109, 0.2);
+    }
+    .gate-input.shake {
+      border-color: #d9384e;
+      animation: gateShake 0.34s ease;
+    }
+    @keyframes gateShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+    .gate-error {
+      min-height: 18px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      color: #ef8a97;
     }
     #enterBtn {
       appearance: none;
       border: 1px solid var(--gold);
-      background: linear-gradient(180deg, rgba(125, 25, 38, 0.55), rgba(224, 186, 109, 0.2));
+      background: linear-gradient(180deg, rgba(125, 25, 38, 0.65), rgba(224, 186, 109, 0.22));
       color: var(--ivory);
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 13px;
@@ -96,7 +140,7 @@
     }
     #enterBtn:hover {
       transform: translateY(-1px);
-      box-shadow: 0 0 28px rgba(224, 186, 109, 0.25);
+      box-shadow: 0 0 28px rgba(224, 186, 109, 0.28);
     }
 
     /* Stage */
@@ -112,17 +156,19 @@
       inset: 0;
       will-change: transform;
       background:
-        radial-gradient(ellipse 75% 42% at 50% 22%, rgba(242, 198, 118, 0.15), transparent 72%),
+        radial-gradient(ellipse 75% 42% at 50% 22%, rgba(242, 198, 118, 0.18), transparent 72%),
+        radial-gradient(ellipse 40% 35% at 15% 65%, rgba(125, 25, 38, 0.16), transparent 70%),
+        radial-gradient(ellipse 40% 35% at 85% 65%, rgba(27, 59, 43, 0.18), transparent 70%),
         linear-gradient(180deg, #120c09 0%, #1f140e 58%, #110b08 100%);
     }
 
-    /* Animation 1: Festive Garland & Twinkling Fairy Lights */
+    /* Festive Garland, Fairy Lights & Hanging Ornaments */
     .garland-wrap {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      height: 68px;
+      height: 98px;
       z-index: 8;
       pointer-events: none;
       overflow: hidden;
@@ -139,7 +185,17 @@
     .bulb:nth-child(3n) { animation-delay: -1.6s; animation-duration: 2.1s; }
     @keyframes twinkle {
       0%, 100% { opacity: 0.45; filter: drop-shadow(0 0 2px currentColor); }
-      50% { opacity: 1; filter: drop-shadow(0 0 9px currentColor); }
+      50% { opacity: 1; filter: drop-shadow(0 0 10px currentColor); }
+    }
+    .ornament {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: ornamentSway 4.2s ease-in-out infinite;
+    }
+    .ornament:nth-of-type(even) { animation-delay: -2.1s; }
+    @keyframes ornamentSway {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
     }
 
     .wainscot {
@@ -148,13 +204,13 @@
       right: 0;
       bottom: 22%;
       height: 15%;
-      border-top: 2px solid rgba(224, 186, 109, 0.24);
-      border-bottom: 1px solid rgba(224, 186, 109, 0.12);
-      background: linear-gradient(180deg, rgba(36, 22, 15, 0.6), rgba(14, 10, 7, 0.88));
+      border-top: 2px solid rgba(224, 186, 109, 0.26);
+      border-bottom: 1px solid rgba(224, 186, 109, 0.14);
+      background: linear-gradient(180deg, rgba(36, 22, 15, 0.65), rgba(14, 10, 7, 0.9));
       pointer-events: none;
     }
 
-    /* Animation 2: Falling Winter Snow & Warm Dust Motes Canvas */
+    /* Falling Winter Snow & Warm Dust Motes */
     #snowCanvas {
       position: absolute;
       inset: 0;
@@ -183,7 +239,7 @@
       display: flex;
       align-items: center;
       padding: 0 38vw;
-      gap: clamp(58px, 9vw, 132px);
+      gap: clamp(64px, 9.5vw, 138px);
       width: max-content;
     }
 
@@ -194,6 +250,12 @@
       flex-direction: column;
       align-items: center;
       transform: translateY(-3vh);
+      animation: frameFloat 5.2s ease-in-out infinite;
+    }
+    .frame-station:nth-child(even) { animation-delay: -2.6s; }
+    @keyframes frameFloat {
+      0%, 100% { transform: translateY(-3vh); }
+      50% { transform: translateY(-4.3vh); }
     }
 
     .spotlight {
@@ -205,9 +267,9 @@
       background: conic-gradient(
         from 180deg at 50% 0%,
         transparent 158deg,
-        rgba(248, 211, 138, 0.15) 174deg,
-        rgba(248, 211, 138, 0.22) 180deg,
-        rgba(248, 211, 138, 0.15) 186deg,
+        rgba(248, 211, 138, 0.17) 174deg,
+        rgba(248, 211, 138, 0.25) 180deg,
+        rgba(248, 211, 138, 0.17) 186deg,
         transparent 202deg
       );
       filter: blur(8px);
@@ -217,13 +279,13 @@
     .wreath-dot {
       position: relative;
       z-index: 3;
-      width: 14px;
-      height: 14px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #d9384e, var(--holly-dark));
+      background: radial-gradient(circle at 35% 35%, #e6455a, var(--holly-dark));
       border: 2px solid var(--gold);
-      margin-bottom: -7px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+      margin-bottom: -9px;
+      box-shadow: 0 2px 10px rgba(224, 186, 109, 0.35);
     }
 
     .frame-btn {
@@ -236,17 +298,36 @@
       background: #0d0906;
       padding: 10px;
       cursor: pointer;
+      transform-style: preserve-3d;
+      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
       box-shadow:
-        0 18px 42px rgba(0, 0, 0, 0.76),
-        0 0 38px rgba(224, 186, 109, 0.13);
-      transition: transform 0.28s ease, box-shadow 0.28s ease;
+        0 18px 42px rgba(0, 0, 0, 0.78),
+        0 0 38px rgba(224, 186, 109, 0.16);
+      transition: transform 0.22s ease, box-shadow 0.28s ease;
+    }
+    .frame-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        115deg,
+        transparent 25%,
+        rgba(255, 236, 194, 0.18) 48%,
+        transparent 72%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .frame-btn:hover::after,
+    .frame-btn:focus-visible::after {
+      opacity: 1;
     }
     .frame-btn:hover,
     .frame-btn:focus-visible {
-      transform: translateY(-4px) scale(1.015);
       box-shadow:
-        0 24px 54px rgba(0, 0, 0, 0.88),
-        0 0 50px rgba(224, 186, 109, 0.26);
+        0 26px 58px rgba(0, 0, 0, 0.9),
+        0 0 56px rgba(224, 186, 109, 0.34);
     }
 
     .frame-mat {
@@ -260,13 +341,17 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      transition: transform 0.45s ease;
+    }
+    .frame-btn:hover .frame-mat img {
+      transform: scale(1.05);
     }
 
     .plaque {
       margin-top: 12px;
       padding: 4px 12px;
-      border: 1px solid rgba(224, 186, 109, 0.36);
-      background: rgba(18, 13, 9, 0.9);
+      border: 1px solid rgba(224, 186, 109, 0.38);
+      background: rgba(18, 13, 9, 0.92);
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 11px;
       letter-spacing: 0.1em;
@@ -471,45 +556,59 @@
 </head>
 <body>
 
-  <!-- Gate -->
+  <!-- Gate with Validation -->
   <section id="gate" aria-label="JioMuseum Entrance">
-    <div class="gate-card">
-      <div class="gate-eyebrow">Christmas Edition · 50 Frames</div>
+    <form class="gate-card" id="gateForm" novalidate>
+      <div class="gate-ribbon">Christmas Edition · JioMuseum</div>
       <h1 class="gate-title">JioMuseum</h1>
-      <p class="gate-copy">
-        A warm winter gallery made for you—walk through fifty memories under soft snow and candlelit gold.
-      </p>
-      <button id="enterBtn" type="button">Enter the Museum</button>
-    </div>
+      <div class="gate-form">
+        <label class="gate-label" for="princessInput">Princess of :</label>
+        <input
+          class="gate-input"
+          id="princessInput"
+          type="text"
+          autocomplete="off"
+          placeholder="Type answer..."
+        />
+        <div class="gate-error" id="gateError" aria-live="polite"></div>
+        <button id="enterBtn" type="submit">Enter the Museum</button>
+      </div>
+    </form>
   </section>
 
   <!-- Stage -->
   <main id="stage">
     <div class="parallax-back" id="parallaxBack"></div>
 
-    <!-- Animation 1: Winter Garland + Twinkling Fairy Lights -->
+    <!-- Festive Garland, Fairy Lights & Hanging Ornaments -->
     <div class="garland-wrap" aria-hidden="true">
-      <svg class="garland-svg" viewBox="0 0 1200 72" preserveAspectRatio="none">
-        <path d="M0 10 Q150 48 300 10 T600 10 T900 10 T1200 10" fill="none" stroke="#1c3c2c" stroke-width="7" />
-        <path d="M0 12 Q150 50 300 12 T600 12 T900 12 T1200 12" fill="none" stroke="#c89e52" stroke-width="1.4" stroke-dasharray="6 8" />
-        <g class="bulb" color="#f5cf7a"><circle cx="75" cy="31" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#e0485c"><circle cx="150" cy="39" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#fff3d1"><circle cx="225" cy="31" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#f5cf7a"><circle cx="375" cy="31" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#e0485c"><circle cx="450" cy="39" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#fff3d1"><circle cx="525" cy="31" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#f5cf7a"><circle cx="675" cy="31" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#e0485c"><circle cx="750" cy="39" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#fff3d1"><circle cx="825" cy="31" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#f5cf7a"><circle cx="975" cy="31" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#e0485c"><circle cx="1050" cy="39" r="4.5" fill="currentColor" /></g>
-        <g class="bulb" color="#fff3d1"><circle cx="1125" cy="31" r="4.5" fill="currentColor" /></g>
+      <svg class="garland-svg" viewBox="0 0 1200 104" preserveAspectRatio="none">
+        <path d="M0 10 Q150 48 300 10 T600 10 T900 10 T1200 10" fill="none" stroke="#1c3c2c" stroke-width="8" />
+        <path d="M0 12 Q150 50 300 12 T600 12 T900 12 T1200 12" fill="none" stroke="#d4a857" stroke-width="1.5" stroke-dasharray="6 8" />
+
+        <g class="ornament"><line x1="150" y1="39" x2="150" y2="66" stroke="#e0ba6d" stroke-width="1.4" /><circle cx="150" cy="76" r="10" fill="#8d1b2c" stroke="#e0ba6d" stroke-width="1.5" /></g>
+        <g class="ornament"><line x1="450" y1="39" x2="450" y2="68" stroke="#e0ba6d" stroke-width="1.4" /><circle cx="450" cy="78" r="10" fill="#e0ba6d" stroke="#fff2cf" stroke-width="1.2" /></g>
+        <g class="ornament"><line x1="750" y1="39" x2="750" y2="66" stroke="#e0ba6d" stroke-width="1.4" /><circle cx="750" cy="76" r="10" fill="#1f4e37" stroke="#e0ba6d" stroke-width="1.5" /></g>
+        <g class="ornament"><line x1="1050" y1="39" x2="1050" y2="68" stroke="#e0ba6d" stroke-width="1.4" /><circle cx="1050" cy="78" r="10" fill="#8d1b2c" stroke="#e0ba6d" stroke-width="1.5" /></g>
+
+        <g class="bulb" color="#f5cf7a"><circle cx="75" cy="31" r="4.8" fill="currentColor" /></g>
+        <g class="bulb" color="#e0485c"><circle cx="150" cy="39" r="4.8" fill="currentColor" /></g>
+        <g class="bulb" color="#fff3d1"><circle cx="225" cy="31" r="4.8" fill="currentColor" /></g>
+        <g class="bulb" color="#f5cf7a"><circle cx="375" cy="31" r="4.8" fill="currentColor" /></g>
+        <g class="bulb" color="#e0485c"><circle cx="450" cy="39" r="4.8" fill="currentColor" /></g>
+        <g class="bulb" color="#fff3d1"><circle cx="525" cy="31" r="4.8" fill="currentColor" /></g>
+        <g class="bulb" color="#f5cf7a"><circle cx="675" cy="31" r="4.8" fill="currentColor" /></g>
+        <g class="bulb" color="#e0485c"><circle cx="750" cy="39" r="4.8" fill="currentColor" /></g>
+        <g class="bulb" color="#fff3d1"><circle cx="825" cy="31" r="4.8" fill="currentColor" /></g>
+        <g class="bulb" color="#f5cf7a"><circle cx="975" cy="31" r="4.8" fill="currentColor" /></g>
+        <g class="bulb" color="#e0485c"><circle cx="1050" cy="39" r="4.8" fill="currentColor" /></g>
+        <g class="bulb" color="#fff3d1"><circle cx="1125" cy="31" r="4.8" fill="currentColor" /></g>
       </svg>
     </div>
 
     <div class="wainscot"></div>
 
-    <!-- Animation 2: Falling Snow & Warm Dust Motes -->
+    <!-- Falling Snow & Warm Dust Motes -->
     <canvas id="snowCanvas"></canvas>
 
     <div class="hud-top">
@@ -571,9 +670,7 @@
 
   <script>
     const TOTAL_FRAMES = 50;
-    const SHUFFLE_PHOTOS = true;
 
-    // Edit captions and dates below before deploying.
     const CAPTIONS = Array.from({ length: TOTAL_FRAMES }, (_, i) => ({
       title: `Winter Memory ${String(i + 1).padStart(2, "0")}`,
       date: "December 2026"
@@ -588,9 +685,9 @@
       return arr;
     }
 
-    const photoOrder = SHUFFLE_PHOTOS
-      ? shuffleArray(Array.from({ length: TOTAL_FRAMES }, (_, i) => i + 1))
-      : Array.from({ length: TOTAL_FRAMES }, (_, i) => i + 1);
+    // Frame 1 is always 1.jpg; frames 2..50 are shuffled
+    const restShuffled = shuffleArray(Array.from({ length: TOTAL_FRAMES - 1 }, (_, i) => i + 2));
+    const photoOrder = [1, ...restShuffled];
 
     const hallway = document.getElementById("hallway");
     const scrollEl = document.getElementById("galleryScroll");
@@ -599,7 +696,9 @@
     const walkersEl = document.getElementById("walkers");
 
     const gate = document.getElementById("gate");
-    const enterBtn = document.getElementById("enterBtn");
+    const gateForm = document.getElementById("gateForm");
+    const princessInput = document.getElementById("princessInput");
+    const gateError = document.getElementById("gateError");
     const bgAudio = document.getElementById("bgAudio");
     const audioToggleBtn = document.getElementById("audioToggleBtn");
     const muteToggleBtn = document.getElementById("muteToggleBtn");
@@ -663,6 +762,21 @@
       imgEl.src = candidates[0];
     }
 
+    function bindFrameTilt(btn) {
+      const applyTilt = (clientX, clientY) => {
+        const rect = btn.getBoundingClientRect();
+        const nx = (clientX - rect.left) / rect.width - 0.5;
+        const ny = (clientY - rect.top) / rect.height - 0.5;
+        btn.style.setProperty("--ry", `${(nx * 14).toFixed(2)}deg`);
+        btn.style.setProperty("--rx", `${(-ny * 12).toFixed(2)}deg`);
+      };
+      btn.addEventListener("pointermove", (e) => applyTilt(e.clientX, e.clientY));
+      btn.addEventListener("pointerleave", () => {
+        btn.style.setProperty("--rx", "0deg");
+        btn.style.setProperty("--ry", "0deg");
+      });
+    }
+
     function buildHallway() {
       const frag = document.createDocumentFragment();
       for (let i = 0; i < TOTAL_FRAMES; i++) {
@@ -685,6 +799,7 @@
         btn.type = "button";
         btn.className = "frame-btn";
         btn.setAttribute("aria-label", `Open ${meta.title}`);
+        bindFrameTilt(btn);
 
         const mat = document.createElement("div");
         mat.className = "frame-mat";
@@ -804,7 +919,18 @@
       lightbox.classList.remove("open");
     }
 
-    enterBtn.addEventListener("click", async () => {
+    gateForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const answer = princessInput.value.trim().toLowerCase();
+      if (answer !== "georgia") {
+        gateError.textContent = "Try again.";
+        princessInput.classList.remove("shake");
+        void princessInput.offsetWidth;
+        princessInput.classList.add("shake");
+        princessInput.focus();
+        return;
+      }
+      gateError.textContent = "";
       gate.classList.add("hidden");
       try {
         await bgAudio.play();
@@ -849,6 +975,7 @@
     }, { passive: false });
 
     window.addEventListener("keydown", (e) => {
+      if (!gate.classList.contains("hidden")) return;
       if (lightbox.classList.contains("open")) {
         if (e.key === "Escape") closeLightboxModal();
         if (e.key === "ArrowLeft") openLightbox((activeIndex - 1 + TOTAL_FRAMES) % TOTAL_FRAMES);
@@ -874,13 +1001,13 @@
       snowCanvas.width = window.innerWidth * dpr;
       snowCanvas.height = window.innerHeight * dpr;
       snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.min(68, Math.max(26, Math.floor(window.innerWidth / 18)));
+      const count = Math.min(82, Math.max(32, Math.floor(window.innerWidth / 16)));
       flakes = Array.from({ length: count }, (_, i) => {
         const isGoldMote = i % 4 === 0;
         return {
           x: Math.random() * window.innerWidth,
           y: Math.random() * window.innerHeight,
-          r: isGoldMote ? 1 + Math.random() * 1.4 : 1.4 + Math.random() * 2.4,
+          r: isGoldMote ? 1.1 + Math.random() * 1.5 : 1.4 + Math.random() * 2.5,
           vx: (Math.random() - 0.5) * 0.45,
           vy: isGoldMote ? -0.14 - Math.random() * 0.16 : 0.35 + Math.random() * 0.65,
           phase: Math.random() * Math.PI * 2,
@@ -904,8 +1031,8 @@
         snowCtx.beginPath();
         snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         snowCtx.fillStyle = f.isGoldMote
-          ? "rgba(242, 206, 134, 0.42)"
-          : "rgba(252, 248, 240, 0.72)";
+          ? "rgba(242, 206, 134, 0.45)"
+          : "rgba(252, 248, 240, 0.76)";
         snowCtx.fill();
       }
       requestAnimationFrame(drawSnow);
