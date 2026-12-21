@@ -292,38 +292,41 @@
       z-index: 9;
     }
 
-    /* Floating Love Emojis Layer (Only during Walk Together) */
+    /* Festive Walk-Together Layer: Strictly bounded below the velvet rope line (bottom 14.5%) */
     #heartsLayer {
       position: fixed;
-      inset: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 14.5%;
       pointer-events: none;
       z-index: 18;
       overflow: hidden;
     }
     .floating-heart {
       position: absolute;
-      bottom: -36px;
-      font-size: var(--h-size, 22px);
+      bottom: -24px;
+      font-size: var(--h-size, 18px);
       opacity: 0;
-      filter: drop-shadow(0 0 12px rgba(255, 110, 150, 0.55));
-      animation: heartRise var(--h-dur, 3.8s) ease-out forwards;
+      filter: drop-shadow(0 0 10px rgba(255, 110, 150, 0.45));
+      animation: heartRiseBelowRope var(--h-dur, 2.8s) ease-out forwards;
       will-change: transform, opacity;
     }
-    @keyframes heartRise {
+    @keyframes heartRiseBelowRope {
       0% {
         opacity: 0;
-        transform: translate3d(0, 0, 0) scale(0.75) rotate(-8deg);
+        transform: translate3d(0, 0, 0) scale(0.72) rotate(-8deg);
       }
-      18% {
-        opacity: 0.96;
+      22% {
+        opacity: 0.95;
       }
-      70% {
-        opacity: 0.85;
-        transform: translate3d(var(--h-drift, 24px), -55vh, 0) scale(1.1) rotate(10deg);
+      75% {
+        opacity: 0.82;
+        transform: translate3d(var(--h-drift, 16px), -9.5vh, 0) scale(1.06) rotate(8deg);
       }
       100% {
         opacity: 0;
-        transform: translate3d(calc(var(--h-drift, 24px) * -0.4), -92vh, 0) scale(0.92) rotate(-6deg);
+        transform: translate3d(calc(var(--h-drift, 16px) * -0.35), -13.5vh, 0) scale(0.88) rotate(-5deg);
       }
     }
 
@@ -850,10 +853,10 @@
 
     <div class="wainscot"></div>
 
-    <!-- Falling Snow, Stars & Ice Motes -->
+    <!-- Falling Snow, Stars, Trees & Ice Motes (Upper Gallery Above Rope) -->
     <canvas id="snowCanvas"></canvas>
 
-    <!-- Floating Love Emojis (Spawned Only During Walk Together) -->
+    <!-- Floating Love & Festive Emojis (Bounded Below the Velvet Rope Line) -->
     <div id="heartsLayer" aria-hidden="true"></div>
 
     <div class="hud-top">
@@ -980,7 +983,7 @@
     let heartTimerId = null;
     let stations = [];
     const resolvedSrcByFrame = new Map();
-    const LOVE_EMOJIS = ["❤️", "💖", "💕", "💗", "💓"];
+    const WALK_EMOJIS = ["❤️", "💖", "🎄", "✨", "❄️", "🎁"];
 
     function getRandomFallbackNum(excludeNum) {
       const pool = photoOrder.filter((n) => n !== excludeNum);
@@ -1099,25 +1102,25 @@
       applyFocusStates(0);
     }
 
-    function spawnLoveEmoji() {
+    function spawnWalkEmoji() {
       const el = document.createElement("span");
       el.className = "floating-heart";
-      el.textContent = LOVE_EMOJIS[Math.floor(Math.random() * LOVE_EMOJIS.length)];
-      el.style.left = `${8 + Math.random() * 84}%`;
-      el.style.setProperty("--h-size", `${18 + Math.random() * 14}px`);
-      el.style.setProperty("--h-dur", `${3.2 + Math.random() * 1.8}s`);
-      el.style.setProperty("--h-drift", `${(Math.random() - 0.5) * 90}px`);
+      el.textContent = WALK_EMOJIS[Math.floor(Math.random() * WALK_EMOJIS.length)];
+      el.style.left = `${10 + Math.random() * 80}%`;
+      el.style.setProperty("--h-size", `${15 + Math.random() * 9}px`);
+      el.style.setProperty("--h-dur", `${2.3 + Math.random() * 1.1}s`);
+      el.style.setProperty("--h-drift", `${(Math.random() - 0.5) * 44}px`);
       heartsLayer.appendChild(el);
       el.addEventListener("animationend", () => el.remove(), { once: true });
     }
 
     function startLoveEmojis() {
       if (heartTimerId) return;
-      spawnLoveEmoji();
+      spawnWalkEmoji();
       heartTimerId = setInterval(() => {
         if (!isAutoWalking) return;
-        spawnLoveEmoji();
-      }, 420);
+        spawnWalkEmoji();
+      }, 480);
     }
 
     function stopLoveEmojis() {
@@ -1342,23 +1345,28 @@
     lbPrev.addEventListener("click", () => openLightbox((activeIndex - 1 + TOTAL_FRAMES) % TOTAL_FRAMES));
     lbNext.addEventListener("click", () => openLightbox((activeIndex + 1) % TOTAL_FRAMES));
 
-    // Snow, Twinkling Stars & Ice Motes
+    // Snow, Christmas Trees, Twinkling Stars & Ice Motes (Upper Gallery Above Rope)
     const snowCanvas = document.getElementById("snowCanvas");
     const snowCtx = snowCanvas.getContext("2d");
     let flakes = [];
+    let bgTrees = [];
 
     function resizeSnow() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      snowCanvas.width = window.innerWidth * dpr;
-      snowCanvas.height = window.innerHeight * dpr;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      snowCanvas.width = w * dpr;
+      snowCanvas.height = h * dpr;
       snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.min(96, Math.max(38, Math.floor(window.innerWidth / 14)));
+
+      const ropeY = h * 0.855;
+      const count = Math.min(96, Math.max(38, Math.floor(w / 14)));
       flakes = Array.from({ length: count }, (_, i) => {
         const isStar = i % 7 === 0;
         const isIceMote = !isStar && i % 4 === 0;
         return {
-          x: Math.random() * window.innerWidth,
-          y: Math.random() * window.innerHeight,
+          x: Math.random() * w,
+          y: Math.random() * ropeY,
           r: isStar ? 2.4 + Math.random() * 1.4 : isIceMote ? 1.1 + Math.random() * 1.5 : 1.4 + Math.random() * 2.5,
           vx: (Math.random() - 0.5) * 0.45,
           vy: isIceMote ? -0.14 - Math.random() * 0.16 : isStar ? 0.18 + Math.random() * 0.25 : 0.35 + Math.random() * 0.65,
@@ -1367,6 +1375,56 @@
           isStar
         };
       });
+
+      const treeCount = Math.max(5, Math.floor(w / 220));
+      bgTrees = Array.from({ length: treeCount }, (_, i) => ({
+        x: ((i + 0.5) / treeCount) * w + (Math.random() - 0.5) * 50,
+        scale: 0.72 + Math.random() * 0.45,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function drawPineTree(x, baseY, scale, phase) {
+      snowCtx.save();
+      snowCtx.translate(x, baseY);
+      snowCtx.scale(scale, scale);
+
+      // Trunk
+      snowCtx.fillStyle = "rgba(44, 28, 20, 0.72)";
+      snowCtx.fillRect(-5, -14, 10, 14);
+
+      // Layered pine tiers
+      const tiers = [
+        { yTop: -82, yBot: -44, halfW: 26 },
+        { yTop: -60, yBot: -26, halfW: 34 },
+        { yTop: -40, yBot: -12, halfW: 42 }
+      ];
+      for (const t of tiers) {
+        snowCtx.beginPath();
+        snowCtx.moveTo(0, t.yTop);
+        snowCtx.lineTo(-t.halfW, t.yBot);
+        snowCtx.lineTo(t.halfW, t.yBot);
+        snowCtx.closePath();
+        snowCtx.fillStyle = "rgba(25, 71, 58, 0.42)";
+        snowCtx.fill();
+      }
+
+      // Subtle glowing ornament dots
+      const glow = 0.45 + 0.45 * (0.5 + 0.5 * Math.sin(phase * 1.8));
+      const lights = [
+        { x: -10, y: -52, c: `rgba(240, 210, 140, ${glow})` },
+        { x: 12, y: -36, c: `rgba(184, 46, 77, ${glow})` },
+        { x: -16, y: -22, c: `rgba(168, 220, 255, ${glow})` },
+        { x: 8, y: -62, c: `rgba(255, 246, 220, ${glow})` }
+      ];
+      for (const l of lights) {
+        snowCtx.beginPath();
+        snowCtx.arc(l.x, l.y, 2.5, 0, Math.PI * 2);
+        snowCtx.fillStyle = l.c;
+        snowCtx.fill();
+      }
+
+      snowCtx.restore();
     }
 
     function drawStar(x, y, r, alpha) {
@@ -1387,16 +1445,28 @@
     }
 
     function drawSnow() {
-      snowCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const ropeY = h * 0.855;
+      const wainscotBottom = h * 0.78;
+
+      snowCtx.clearRect(0, 0, w, h);
+
+      // Christmas trees sitting cleanly above the velvet rope line
+      for (const t of bgTrees) {
+        t.phase += 0.012;
+        drawPineTree(t.x, wainscotBottom, t.scale, t.phase);
+      }
+
       for (const f of flakes) {
         f.phase += 0.025;
         f.x += f.vx + Math.sin(f.phase) * (f.isIceMote ? 0.15 : 0.35);
         f.y += f.vy;
 
-        if (f.y > window.innerHeight + 12) f.y = -12;
-        if (f.y < -12) f.y = window.innerHeight * 0.78;
-        if (f.x < -12) f.x = window.innerWidth + 12;
-        if (f.x > window.innerWidth + 12) f.x = -12;
+        if (f.y > ropeY - 4) f.y = -12;
+        if (f.y < -12) f.y = ropeY * 0.78;
+        if (f.x < -12) f.x = w + 12;
+        if (f.x > w + 12) f.x = -12;
 
         if (f.isStar) {
           const alpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(f.phase * 2));
