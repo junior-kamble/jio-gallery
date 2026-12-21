@@ -522,6 +522,10 @@
       z-index: 11;
       pointer-events: none;
       filter: drop-shadow(0 0 16px rgba(190, 224, 255, 0.45)) drop-shadow(0 10px 16px rgba(0, 0, 0, 0.65));
+      transition: transform 0.35s ease, filter 0.35s ease;
+    }
+    .walkers.walking {
+      filter: drop-shadow(0 0 24px rgba(240, 210, 140, 0.65)) drop-shadow(0 12px 20px rgba(0, 0, 0, 0.75));
     }
     .walker-svg {
       width: clamp(104px, 17vw, 142px);
@@ -532,23 +536,23 @@
     .leg-b { transform-origin: 64px 102px; }
     .leg-c { transform-origin: 96px 104px; }
     .leg-d { transform-origin: 106px 104px; }
-    .walkers.walking .leg-a { animation: strideA 0.9s ease-in-out infinite; }
-    .walkers.walking .leg-b { animation: strideB 0.9s ease-in-out infinite; }
-    .walkers.walking .leg-c { animation: strideB 0.9s ease-in-out infinite; }
-    .walkers.walking .leg-d { animation: strideA 0.9s ease-in-out infinite; }
-    .walkers.walking .walker-svg { animation: bob 0.45s ease-in-out infinite; }
+    .walkers.walking .leg-a { animation: strideA 0.64s ease-in-out infinite; }
+    .walkers.walking .leg-b { animation: strideB 0.64s ease-in-out infinite; }
+    .walkers.walking .leg-c { animation: strideB 0.64s ease-in-out infinite; }
+    .walkers.walking .leg-d { animation: strideA 0.64s ease-in-out infinite; }
+    .walkers.walking .walker-svg { animation: bob 0.32s ease-in-out infinite; }
 
     @keyframes strideA {
-      0%, 100% { transform: rotate(16deg); }
-      50% { transform: rotate(-16deg); }
+      0%, 100% { transform: rotate(18deg); }
+      50% { transform: rotate(-18deg); }
     }
     @keyframes strideB {
-      0%, 100% { transform: rotate(-16deg); }
-      50% { transform: rotate(16deg); }
+      0%, 100% { transform: rotate(-18deg); }
+      50% { transform: rotate(18deg); }
     }
     @keyframes bob {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-3px); }
+      50% { transform: translateY(-4px); }
     }
 
     /* Floating Controls */
@@ -598,12 +602,34 @@
       padding: 11px 18px;
       border-radius: 999px;
       cursor: pointer;
-      transition: border-color 0.2s ease, background 0.2s ease;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.25s ease;
     }
     .ctrl-btn:hover,
     .ctrl-btn.active {
-      border-color: var(--ice);
-      background: rgba(168, 220, 255, 0.22);
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(84, 152, 232, 0.34), rgba(240, 210, 140, 0.24));
+      box-shadow: 0 0 24px rgba(168, 220, 255, 0.26);
+    }
+    #walkBtn {
+      position: relative;
+      padding: 13px 26px;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+    }
+    #walkBtn::before {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(168, 220, 255, 0.32), rgba(240, 210, 140, 0.32), rgba(168, 220, 255, 0.32));
+      opacity: 0;
+      z-index: -1;
+      filter: blur(8px);
+      transition: opacity 0.3s ease;
+    }
+    #walkBtn.active::before,
+    #walkBtn:hover::before {
+      opacity: 1;
     }
 
     /* Lightbox */
@@ -738,7 +764,7 @@
     <div class="hud-top">
       <div class="hud-pill" id="counterPill">Frame 01 / 60</div>
       <div class="hud-audio">
-        <button class="ctrl-btn" id="audioToggleBtn" type="button">Pause</button>
+        <button class="ctrl-btn" id="audioToggleBtn" type="button">Play</button>
         <button class="ctrl-btn" id="muteToggleBtn" type="button">Mute</button>
       </div>
     </div>
@@ -768,7 +794,7 @@
     </div>
 
     <div class="hud-bottom">
-      <button class="ctrl-btn" id="walkBtn" type="button">Walk Together ▶ (1.4x)</button>
+      <button class="ctrl-btn" id="walkBtn" type="button">Walk Together ▶</button>
     </div>
   </main>
 
@@ -1006,7 +1032,7 @@
       if (!isAutoWalking) return;
       const maxScroll = scrollEl.scrollWidth - scrollEl.clientWidth;
       if (scrollEl.scrollLeft >= maxScroll - 2) {
-        stopAutoWalk();
+        stopAutoWalk(true);
         return;
       }
 
@@ -1024,25 +1050,35 @@
       walkRafId = requestAnimationFrame(stepAutoWalk);
     }
 
-    function startAutoWalk() {
+    async function startAutoWalk() {
       if (isAutoWalking) return;
       isAutoWalking = true;
-      walkBtn.textContent = `Pause Walk ❚❚ (${WALK_SPEED_MULTIPLIER}x)`;
+      walkBtn.textContent = "Pause Walk ❚❚";
       walkBtn.classList.add("active");
       setWalkingVisual(true);
+      try {
+        await bgAudio.play();
+        audioToggleBtn.textContent = "Pause";
+      } catch {
+        audioToggleBtn.textContent = "Play";
+      }
       walkRafId = requestAnimationFrame(stepAutoWalk);
     }
 
-    function stopAutoWalk() {
+    function stopAutoWalk(pauseMusic = false) {
       isAutoWalking = false;
-      walkBtn.textContent = `Walk Together ▶ (${WALK_SPEED_MULTIPLIER}x)`;
+      walkBtn.textContent = "Walk Together ▶";
       walkBtn.classList.remove("active");
       setWalkingVisual(false);
       if (walkRafId) cancelAnimationFrame(walkRafId);
+      if (pauseMusic && !bgAudio.paused) {
+        bgAudio.pause();
+        audioToggleBtn.textContent = "Play";
+      }
     }
 
     function openLightbox(index) {
-      stopAutoWalk();
+      stopAutoWalk(false);
       activeIndex = Math.max(0, Math.min(TOTAL_FRAMES - 1, index));
       const photoNum = photoOrder[activeIndex];
       const meta = CAPTIONS[activeIndex] || { title: `smile ${String(activeIndex + 1).padStart(2, "0")}`, date: "" };
@@ -1064,7 +1100,7 @@
       lightbox.classList.remove("open");
     }
 
-    gateForm.addEventListener("submit", async (e) => {
+    gateForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const answer = princessInput.value.trim().toLowerCase();
       if (answer !== "georgia") {
@@ -1084,12 +1120,6 @@
           stage.classList.remove("locked-intro");
         });
       });
-      try {
-        await bgAudio.play();
-        audioToggleBtn.textContent = "Pause";
-      } catch {
-        audioToggleBtn.textContent = "Play";
-      }
     });
 
     audioToggleBtn.addEventListener("click", async () => {
@@ -1109,7 +1139,7 @@
       muteToggleBtn.textContent = bgAudio.muted ? "Unmute" : "Mute";
     });
 
-    walkBtn.addEventListener("click", () => (isAutoWalking ? stopAutoWalk() : startAutoWalk()));
+    walkBtn.addEventListener("click", () => (isAutoWalking ? stopAutoWalk(true) : startAutoWalk()));
 
     scrollEl.addEventListener("scroll", () => {
       updateActiveFrame();
@@ -1118,7 +1148,7 @@
 
     scrollEl.addEventListener("wheel", (e) => {
       if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-        stopAutoWalk();
+        stopAutoWalk(false);
         scrollEl.scrollLeft += e.deltaY;
         e.preventDefault();
       }
@@ -1132,8 +1162,8 @@
         if (e.key === "ArrowRight") openLightbox((activeIndex + 1) % TOTAL_FRAMES);
         return;
       }
-      if (e.key === "ArrowLeft") { stopAutoWalk(); scrollToFrame(activeIndex - 1); }
-      if (e.key === "ArrowRight") { stopAutoWalk(); scrollToFrame(activeIndex + 1); }
+      if (e.key === "ArrowLeft") { stopAutoWalk(false); scrollToFrame(activeIndex - 1); }
+      if (e.key === "ArrowRight") { stopAutoWalk(false); scrollToFrame(activeIndex + 1); }
     });
 
     closeLightbox.addEventListener("click", closeLightboxModal);
