@@ -207,36 +207,70 @@
       50% { opacity: 0.92; }
     }
 
-    /* Greeting Banner */
+    /* Greeting Banner: Hidden/blurred until Walk Together starts, then animated reveal */
     .christmas-greeting {
       position: fixed;
-      top: max(54px, calc(env(safe-area-inset-top) + 46px));
+      top: max(56px, calc(env(safe-area-inset-top) + 48px));
       left: 50%;
       z-index: 16;
       pointer-events: none;
       text-align: center;
-      padding: 5px 18px;
+      padding: 7px 24px;
       border-radius: 999px;
-      border: 1px solid rgba(168, 220, 255, 0.36);
-      background: rgba(10, 18, 34, 0.72);
-      backdrop-filter: blur(10px);
-      font-size: clamp(14px, 2.6vw, 22px);
+      border: 1px solid rgba(240, 210, 140, 0.48);
+      background: linear-gradient(135deg, rgba(16, 30, 56, 0.84), rgba(10, 18, 34, 0.88));
+      backdrop-filter: blur(12px);
+      font-size: clamp(17px, 3.1vw, 27px);
       font-style: italic;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       color: #f6f9ff;
-      text-shadow: 0 0 20px rgba(168, 220, 255, 0.48);
+      text-shadow: 0 0 22px rgba(240, 210, 140, 0.42), 0 0 18px rgba(168, 220, 255, 0.35);
       transform-origin: 50% -26px;
-      animation: bannerSwing 5s ease-in-out infinite, greetingGlow 3.6s ease-in-out infinite;
       white-space: nowrap;
+      overflow: hidden;
+      opacity: 0;
+      filter: blur(10px);
+      transform: translate3d(-50%, -18px, 0) scale(0.92);
+      transition: opacity 0.7s ease, filter 0.7s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .christmas-greeting::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 244, 206, 0.38) 50%, transparent 80%);
+      transform: translateX(-140%);
+      pointer-events: none;
     }
     .christmas-greeting span { color: var(--gold); font-style: normal; }
+
+    #stage:not(.walk-locked) .christmas-greeting {
+      opacity: 1;
+      filter: blur(0px);
+      transform: translate3d(-50%, 0, 0) scale(1);
+      animation:
+        wishEntrance 0.9s cubic-bezier(0.22, 1, 0.36, 1) both,
+        bannerSwing 5s ease-in-out 0.9s infinite,
+        greetingGlow 3.6s ease-in-out 0.9s infinite;
+    }
+    #stage:not(.walk-locked) .christmas-greeting::before {
+      animation: wishShimmer 1.35s ease-out 0.25s 1 forwards;
+    }
+    @keyframes wishEntrance {
+      0% { opacity: 0; filter: blur(10px); transform: translate3d(-50%, -22px, 0) scale(0.9); }
+      65% { opacity: 1; filter: blur(0); transform: translate3d(-50%, 3px, 0) scale(1.03); }
+      100% { opacity: 1; filter: blur(0); transform: translate3d(-50%, 0, 0) scale(1); }
+    }
+    @keyframes wishShimmer {
+      0% { transform: translateX(-140%); }
+      100% { transform: translateX(160%); }
+    }
     @keyframes bannerSwing {
       0%, 100% { transform: translateX(calc(-50% - 5px)) rotate(-2deg); }
       50% { transform: translateX(calc(-50% + 5px)) rotate(2deg); }
     }
     @keyframes greetingGlow {
-      0%, 100% { box-shadow: 0 0 14px rgba(168, 220, 255, 0.16); }
-      50% { box-shadow: 0 0 26px rgba(168, 220, 255, 0.34); }
+      0%, 100% { box-shadow: 0 0 16px rgba(168, 220, 255, 0.18); }
+      50% { box-shadow: 0 0 30px rgba(240, 210, 140, 0.34); }
     }
 
     .wainscot {
@@ -645,6 +679,10 @@
         font-size: 12px;
         letter-spacing: 0.14em;
       }
+      .christmas-greeting {
+        font-size: 16px;
+        padding: 6px 16px;
+      }
       #restartCornerBtn {
         left: 10px;
         padding: 9px 12px;
@@ -828,7 +866,7 @@
       </svg>
     </div>
 
-    <div class="christmas-greeting" aria-hidden="true">✦ Merry Christmas <span>Georgette</span> ✦</div>
+    <div class="christmas-greeting" id="christmasGreeting" aria-hidden="true">✦ Merry Christmas <span>Georgette</span> ✦</div>
     <div class="wainscot"></div>
 
     <!-- Background Canvas: Trees sit cleanly on the upper ridge above the rope & walkers -->
@@ -1006,6 +1044,7 @@
     const parallaxBack = document.getElementById("parallaxBack");
     const walkersEl = document.getElementById("walkers");
     const heartsLayer = document.getElementById("heartsLayer");
+    const christmasGreeting = document.getElementById("christmasGreeting");
 
     const gate = document.getElementById("gate");
     const gateForm = document.getElementById("gateForm");
@@ -1034,6 +1073,13 @@
     let stations = [];
     const resolvedSrcByFrame = new Map();
     const HEART_EMOJIS = ["❤️", "💖", "💕", "💗", "💓"];
+
+    function replayWishEntrance() {
+      if (!christmasGreeting) return;
+      christmasGreeting.style.animation = "none";
+      void christmasGreeting.offsetWidth;
+      christmasGreeting.style.animation = "";
+    }
 
     function getRandomFallbackNum(excludeNum) {
       const pool = photoOrder.filter((n) => n !== excludeNum);
@@ -1268,11 +1314,13 @@
 
     async function startAutoWalk() {
       if (isAutoWalking) return;
+      const wasLocked = stage.classList.contains("walk-locked");
       hasStartedWalk = true;
       gallerySession.startedWalk = true;
       markActivity();
 
       stage.classList.remove("walk-locked");
+      if (wasLocked) replayWishEntrance();
       updateActiveFrame();
 
       isAutoWalking = true;
