@@ -331,6 +331,8 @@
       height: 100%;
       overflow-x: auto;
       overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      overscroll-behavior-y: none;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
     }
@@ -1190,8 +1192,8 @@
 
         const img = document.createElement("img");
         img.alt = label;
-        img.loading = "eager";
-        img.decoding = "sync";
+        img.loading = i < 4 ? "eager" : "lazy";
+        img.decoding = "async";
         setImageWithFallback(img, photoNum);
 
         mat.appendChild(img);
@@ -1304,6 +1306,7 @@
     }
 
     function stepAutoWalk() {
+      walkRafId = null;
       if (!isAutoWalking) return;
       const maxScroll = scrollEl.scrollWidth - scrollEl.clientWidth;
       if (scrollEl.scrollLeft >= maxScroll - 2) {
@@ -1348,7 +1351,7 @@
       startHeartEmojis();
       await requestWakeLock();
       try { await bgAudio.play(); } catch {}
-      walkRafId = requestAnimationFrame(stepAutoWalk);
+      if (!walkRafId) walkRafId = requestAnimationFrame(stepAutoWalk);
     }
 
     function stopAutoWalk(pauseMusic = false) {
@@ -1358,7 +1361,10 @@
       setWalkingVisual(false);
       stopHeartEmojis();
       releaseWakeLock();
-      if (walkRafId) cancelAnimationFrame(walkRafId);
+      if (walkRafId) {
+        cancelAnimationFrame(walkRafId);
+        walkRafId = null;
+      }
       if (pauseMusic && !bgAudio.paused) bgAudio.pause();
     }
 
@@ -1467,6 +1473,13 @@
     lbPrev.addEventListener("click", () => openLightbox((activeIndex - 1 + TOTAL_FRAMES) % TOTAL_FRAMES));
     lbNext.addEventListener("click", () => openLightbox((activeIndex + 1) % TOTAL_FRAMES));
 
+    window.addEventListener("popstate", () => {
+      flushSessionSummary("Browser back navigation");
+    });
+    window.addEventListener("beforeunload", () => {
+      releaseWakeLock();
+      flushSessionSummary("Page unload");
+    });
     window.addEventListener("pagehide", () => {
       releaseWakeLock();
       flushSessionSummary("Tab closed / left page");
