@@ -26,6 +26,7 @@
     html, body {
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
       background: var(--bg-deep);
       color: var(--ivory);
@@ -153,7 +154,7 @@
     }
 
     /* Stage */
-    #stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    #stage { position: relative; width: 100%; height: 100dvh; overflow: hidden; }
 
     .parallax-back {
       position: absolute;
@@ -610,7 +611,7 @@
     /* Bottom HUD */
     .hud-bottom {
       position: fixed;
-      bottom: max(14px, env(safe-area-inset-bottom));
+      bottom: calc(max(14px, env(safe-area-inset-bottom)) + 6px);
       left: 16px;
       right: 16px;
       z-index: 20;
@@ -622,7 +623,7 @@
     #restartCornerBtn {
       position: fixed;
       left: 16px;
-      bottom: max(14px, env(safe-area-inset-bottom));
+      bottom: calc(max(14px, env(safe-area-inset-bottom)) + 6px);
       pointer-events: auto;
     }
     .ctrl-btn {
@@ -680,7 +681,7 @@
         letter-spacing: 0.14em;
       }
       .christmas-greeting {
-        font-size: 16px;
+        font-size: 17px;
         padding: 6px 16px;
       }
       #restartCornerBtn {
@@ -1070,9 +1071,26 @@
     let walkRafId = null;
     let walkStopTimer = null;
     let heartTimerId = null;
+    let wakeLock = null;
     let stations = [];
     const resolvedSrcByFrame = new Map();
     const HEART_EMOJIS = ["❤️", "💖", "💕", "💗", "💓"];
+
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request("screen");
+          wakeLock.addEventListener("release", () => { wakeLock = null; });
+        }
+      } catch {}
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) {
+        wakeLock.release().catch(() => {});
+        wakeLock = null;
+      }
+    }
 
     function replayWishEntrance() {
       if (!christmasGreeting) return;
@@ -1328,6 +1346,7 @@
       walkBtn.classList.add("active");
       setWalkingVisual(true);
       startHeartEmojis();
+      await requestWakeLock();
       try { await bgAudio.play(); } catch {}
       walkRafId = requestAnimationFrame(stepAutoWalk);
     }
@@ -1338,6 +1357,7 @@
       walkBtn.classList.remove("active");
       setWalkingVisual(false);
       stopHeartEmojis();
+      releaseWakeLock();
       if (walkRafId) cancelAnimationFrame(walkRafId);
       if (pauseMusic && !bgAudio.paused) bgAudio.pause();
     }
@@ -1447,9 +1467,16 @@
     lbPrev.addEventListener("click", () => openLightbox((activeIndex - 1 + TOTAL_FRAMES) % TOTAL_FRAMES));
     lbNext.addEventListener("click", () => openLightbox((activeIndex + 1) % TOTAL_FRAMES));
 
-    window.addEventListener("pagehide", () => flushSessionSummary("Tab closed / left page"));
+    window.addEventListener("pagehide", () => {
+      releaseWakeLock();
+      flushSessionSummary("Tab closed / left page");
+    });
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden" && gallerySession.startedWalk) {
+      if (document.visibilityState === "visible" && isAutoWalking) {
+        requestWakeLock();
+        if (bgAudio.paused) bgAudio.play().catch(() => {});
+        if (!walkRafId) walkRafId = requestAnimationFrame(stepAutoWalk);
+      } else if (document.visibilityState === "hidden" && gallerySession.startedWalk) {
         flushSessionSummary("Tab hidden / switched app");
       }
     });
@@ -1675,6 +1702,6 @@
     updateActiveFrame();
     drawSnow();
     window.addEventListener("resize", () => { resizeSnow(); updateActiveFrame(); });
-  </script> 
+  </script>
 </body>
 </html>
