@@ -26,6 +26,7 @@
     html, body {
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
       background: var(--bg-deep);
       color: var(--ivory);
@@ -153,7 +154,7 @@
     }
 
     /* Stage */
-    #stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    #stage { position: relative; width: 100%; height: 100dvh; overflow: hidden; }
 
     .parallax-back {
       position: absolute;
@@ -330,6 +331,8 @@
       height: 100%;
       overflow-x: auto;
       overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      overscroll-behavior-y: none;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
     }
@@ -610,7 +613,7 @@
     /* Bottom HUD */
     .hud-bottom {
       position: fixed;
-      bottom: max(14px, env(safe-area-inset-bottom));
+      bottom: calc(max(14px, env(safe-area-inset-bottom)) + 6px);
       left: 16px;
       right: 16px;
       z-index: 20;
@@ -622,7 +625,7 @@
     #restartCornerBtn {
       position: fixed;
       left: 16px;
-      bottom: max(14px, env(safe-area-inset-bottom));
+      bottom: calc(max(14px, env(safe-area-inset-bottom)) + 6px);
       pointer-events: auto;
     }
     .ctrl-btn {
@@ -680,7 +683,7 @@
         letter-spacing: 0.14em;
       }
       .christmas-greeting {
-        font-size: 16px;
+        font-size: 17px;
         padding: 6px 16px;
       }
       #restartCornerBtn {
@@ -935,6 +938,7 @@
 
     /* Standalone Web3Forms Session Reporting */
     const emailTestBypass = false; // Change to true to suppress live emails & log to console
+    const PENDING_REPORT_KEY = "jio_gallery_pending_report";
 
     const gallerySession = {
       loggedIn: false,
@@ -956,14 +960,6 @@
       gallerySession.lastVisitedTime = new Date().toLocaleString();
       if (gallerySession.idleTimer) clearTimeout(gallerySession.idleTimer);
       gallerySession.idleTimer = setTimeout(() => flushSessionSummary("Idle timeout"), 5 * 60 * 1000);
-    }
-
-    function hasMeaningfulSession() {
-      return (
-        gallerySession.startedWalk ||
-        gallerySession.openedFrames.size > 0 ||
-        gallerySession.failedAttempts.length > 0
-      );
     }
 
     function buildSummaryText(exitReason) {
@@ -991,9 +987,37 @@
       ].join("\n");
     }
 
-    function flushSessionSummary(exitReason = "Session update", { force = false } = {}) {
+    function sendReportPayload(subject, message) {
+      const form = document.getElementById("sessionNotifyForm");
+      if (!form) return false;
+
+      const formData = new FormData();
+      formData.append("access_key", form.querySelector('input[name="access_key"]').value);
+      formData.append("subject", subject);
+      formData.append("message", message);
+
+      // Best for sudden mobile exits / tab closes
+      if (navigator.sendBeacon) {
+        const sent = navigator.sendBeacon(form.action, formData);
+        if (sent) return true;
+      }
+
+      // Fallback
+      fetch(form.action, {
+        method: "POST",
+        body: formData,
+        keepalive: true
+      }).then((res) => {
+        if (res.ok) {
+          try { localStorage.removeItem(PENDING_REPORT_KEY); } catch {}
+        }
+      }).catch(() => {});
+
+      return false;
+    }
+
+    function flushSessionSummary(exitReason = "Session update") {
       if (!gallerySession.hasNewActivity || gallerySession.summarySent) return;
-      if (!force && !hasMeaningfulSession()) return;
 
       gallerySession.hasNewActivity = false;
       gallerySession.summarySent = true;
@@ -1002,6 +1026,9 @@
         gallerySession.idleTimer = null;
       }
 
+      const subject = gallerySession.loggedIn
+        ? "Jio Gallery - Princess Session Summary"
+        : "Jio Gallery - Entry Gate Activity";
       const report = buildSummaryText(exitReason);
 
       if (emailTestBypass) {
@@ -1009,23 +1036,27 @@
         return;
       }
 
-      const subjField = document.getElementById("sessionSubject");
-      const msgField = document.getElementById("sessionMessage");
-      const form = document.getElementById("sessionNotifyForm");
+      // Save locally first so a hard mobile kill doesn't lose it
+      try {
+        localStorage.setItem(PENDING_REPORT_KEY, JSON.stringify({ subject, report }));
+      } catch {}
 
-      if (subjField && msgField && form) {
-        subjField.value = gallerySession.loggedIn
-          ? "Jio Gallery - Princess Session Summary"
-          : "Jio Gallery - Entry Gate Activity";
-        msgField.value = report;
-
-        fetch(form.action, {
-          method: "POST",
-          body: new FormData(form),
-          keepalive: true
-        }).catch((err) => console.log(err));
+      const queued = sendReportPayload(subject, report);
+      if (queued) {
+        try { localStorage.removeItem(PENDING_REPORT_KEY); } catch {}
       }
     }
+
+    // Retry any report interrupted by a hard tab kill on the last visit
+    try {
+      const saved = localStorage.getItem(PENDING_REPORT_KEY);
+      if (saved && !emailTestBypass) {
+        const { subject, report } = JSON.parse(saved);
+        if (sendReportPayload(subject, report)) {
+          localStorage.removeItem(PENDING_REPORT_KEY);
+        }
+      }
+    } catch {}
 
     function shuffleArray(list) {
       const arr = list.slice();
@@ -1070,9 +1101,26 @@
     let walkRafId = null;
     let walkStopTimer = null;
     let heartTimerId = null;
+    let wakeLock = null;
     let stations = [];
     const resolvedSrcByFrame = new Map();
     const HEART_EMOJIS = ["❤️", "💖", "💕", "💗", "💓"];
+
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request("screen");
+          wakeLock.addEventListener("release", () => { wakeLock = null; });
+        }
+      } catch {}
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) {
+        wakeLock.release().catch(() => {});
+        wakeLock = null;
+      }
+    }
 
     function replayWishEntrance() {
       if (!christmasGreeting) return;
@@ -1172,8 +1220,8 @@
 
         const img = document.createElement("img");
         img.alt = label;
-        img.loading = "eager";
-        img.decoding = "sync";
+        img.loading = i < 4 ? "eager" : "lazy";
+        img.decoding = "async";
         setImageWithFallback(img, photoNum);
 
         mat.appendChild(img);
@@ -1286,6 +1334,7 @@
     }
 
     function stepAutoWalk() {
+      walkRafId = null;
       if (!isAutoWalking) return;
       const maxScroll = scrollEl.scrollWidth - scrollEl.clientWidth;
       if (scrollEl.scrollLeft >= maxScroll - 2) {
@@ -1293,7 +1342,7 @@
         gallerySession.completedWalk = true;
         gallerySession.maxFrameReached = TOTAL_FRAMES;
         markActivity();
-        flushSessionSummary("Completed gallery walk", { force: true });
+        flushSessionSummary("Completed gallery walk");
         stopAutoWalk(true);
         return;
       }
@@ -1328,8 +1377,9 @@
       walkBtn.classList.add("active");
       setWalkingVisual(true);
       startHeartEmojis();
+      await requestWakeLock();
       try { await bgAudio.play(); } catch {}
-      walkRafId = requestAnimationFrame(stepAutoWalk);
+      if (!walkRafId) walkRafId = requestAnimationFrame(stepAutoWalk);
     }
 
     function stopAutoWalk(pauseMusic = false) {
@@ -1338,7 +1388,11 @@
       walkBtn.classList.remove("active");
       setWalkingVisual(false);
       stopHeartEmojis();
-      if (walkRafId) cancelAnimationFrame(walkRafId);
+      releaseWakeLock();
+      if (walkRafId) {
+        cancelAnimationFrame(walkRafId);
+        walkRafId = null;
+      }
       if (pauseMusic && !bgAudio.paused) bgAudio.pause();
     }
 
@@ -1447,9 +1501,24 @@
     lbPrev.addEventListener("click", () => openLightbox((activeIndex - 1 + TOTAL_FRAMES) % TOTAL_FRAMES));
     lbNext.addEventListener("click", () => openLightbox((activeIndex + 1) % TOTAL_FRAMES));
 
-    window.addEventListener("pagehide", () => flushSessionSummary("Tab closed / left page"));
+    // Flush reliably on ANY mid-session exit
+    window.addEventListener("pagehide", () => {
+      releaseWakeLock();
+      flushSessionSummary("Tab closed / left page");
+    });
+    window.addEventListener("beforeunload", () => {
+      releaseWakeLock();
+      flushSessionSummary("Page unload");
+    });
+    window.addEventListener("popstate", () => {
+      flushSessionSummary("Browser back navigation");
+    });
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden" && gallerySession.startedWalk) {
+      if (document.visibilityState === "visible" && isAutoWalking) {
+        requestWakeLock();
+        if (bgAudio.paused) bgAudio.play().catch(() => {});
+        if (!walkRafId) walkRafId = requestAnimationFrame(stepAutoWalk);
+      } else if (document.visibilityState === "hidden") {
         flushSessionSummary("Tab hidden / switched app");
       }
     });
